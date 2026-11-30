@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>동배치 최적화 중간점검</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* 학회 발표 형식. 1920×1080 한 장 = 슬라이드 한 장.
+   장마다 같은 틀: 머리띠(절 번호 · 제목 · 장 이름) → 핵심 문장 → 근거 → 꼬리띠(출처 · 쪽 번호).
+   남색은 틀(구조)만 맡고, 데이터 색은 비교 축만 맡는다: AI = 호박색, NSGA-II = 청색, 실제·랜덤 = 회색.
+   강의실 프로젝터 기준: 글자 24px 이상, 글자 대비 4.5:1 이상. 밝은 방용 밝은 한 가지 테마. */
+:root {
+  color-scheme: light;
+  --navy: #1e3a5f;
+  --navy-2: #2c4f7c;
+  --navy-3: #3d6496;
+  --navy-bg: #e9eef5;
+  --paper: #eef1f5;
+  --sheet: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --rule: #cbd5e1;
+  --ai: #9c5400;
+  --ai-bg: #fcefd9;
+  --ga: #1f5c99;
+  --ga-bg: #e5edf6;
+  --rnd: #64707d;
+  --ok: #1f6e4a;
+  --ok-bg: #e3f1ea;
+  --warn: #b3261e;
+  /* 지도·3D */
+  --flat: #2a78d6; --tower: #eb6834; --amen: #a3aca7; --park: #1baf7a; --river: #2a78d6; --hy: #1f8a5a; --sun: #d97706;
+  --body: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "D2Coding", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+svg { min-height: 0; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); overflow: hidden; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+button, select, input { font-family: inherit; }
+:focus-visible { outline: 4px solid var(--ai); outline-offset: 3px; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums; }
+.mut { color: var(--muted); }
+.ai { color: var(--ai); } .ga { color: var(--ga); } .rnd { color: var(--rnd); }
+b, strong { font-weight: 700; }
+
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; background: var(--sheet); box-shadow: 0 0 0 1px var(--rule); overflow: hidden; }
+.slide { position: absolute; inset: 0; padding: 0 80px; display: grid; grid-template-rows: 96px auto minmax(0, 1fr) 64px; font-size: 24px; line-height: 1.45; }
+.slide[hidden] { display: none !important; }
+
+/* 머리띠 */
+.hd { display: flex; align-items: center; gap: 22px; border-bottom: 3px solid var(--navy); margin: 0 -80px; padding: 0 80px; }
+.hd .sec { background: var(--navy); color: #fff; font: 700 26px/1 var(--mono); padding: 12px 16px; min-width: 76px; text-align: center; }
+.hd .ttl { font-size: 32px; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+.hd .chap { margin-left: auto; font-size: 24px; color: var(--muted); font-weight: 500; }
+/* 핵심 문장 */
+.claim { margin: 26px 0 22px; padding-left: 22px; border-left: 8px solid var(--navy); font-size: 44px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; max-width: 1760px; text-wrap: balance; }
+.claim em { font-style: normal; color: var(--navy); background: linear-gradient(transparent 64%, #d6e0ee 64%); }
+.claim em.ai { color: var(--ai); background: linear-gradient(transparent 64%, var(--ai-bg) 64%); }
+.body { min-height: 0; position: relative; }
+/* 꼬리띠 */
+.ft { display: flex; align-items: center; gap: 24px; border-top: 1px solid var(--rule); margin: 0 -80px; padding: 0 80px; }
+.ft .src { flex: 1; min-width: 0; font-size: 24px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft .pg { font: 700 24px var(--mono); color: var(--navy); white-space: nowrap; }
+.ft .navpad { width: 236px; flex: none; }
+
+/* 넘김 단추 */
+#nav { position: absolute; right: 80px; bottom: 8px; display: flex; gap: 8px; z-index: 20; }
+#nav button { width: 60px; height: 48px; border: 2px solid var(--navy); background: var(--sheet); color: var(--navy); font-size: 24px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+#nav button:hover { background: var(--navy-bg); }
+#nav button.txt { width: auto; padding: 0 14px; }
+#nav svg { width: 24px; height: 24px; }
+.cover-on #nav button { border-color: var(--rule); }
+
+/* 그림 공통 */
+svg text { font-family: var(--body); }
+.pl-site { fill: #f4f6f9; stroke: var(--ink); stroke-width: 2; }
+.pl-flat { fill: var(--flat); stroke: #fff; stroke-width: 1.5; }
+.pl-tower { fill: var(--tower); stroke: #fff; stroke-width: 1.5; }
+.pl-amen { fill: var(--amen); stroke: #fff; stroke-width: 1; }
+.pl-lab { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0,0,0,.4); stroke-width: 3px; }
+.pl-n { fill: var(--ink); font-weight: 700; text-anchor: middle; }
+.ax { stroke: var(--muted); stroke-width: 1.5; }
+.gr { stroke: var(--rule); stroke-width: 1; }
+.tk { fill: var(--muted); font-size: 24px; font-variant-numeric: tabular-nums; }
+.axl { fill: var(--muted); font-size: 24px; }
+.lb { font-size: 24px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.l-r { stroke: var(--rnd); stroke-width: 2.5; fill: none; stroke-dasharray: 4 6; }
+.l-ga { stroke: var(--ga); stroke-width: 3; fill: none; }
+.l-ai { stroke: var(--ai); stroke-width: 5; fill: none; stroke-linejoin: round; }
+.l-real { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 8 6; fill: none; }
+.sw { display: inline-block; width: 22px; height: 22px; vertical-align: -3px; margin-right: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 24px; }
+.legend span { display: inline-flex; align-items: center; }
+.legend i { width: 34px; border-top: 5px solid; display: inline-block; margin-right: 10px; }
+.legend i.sw { width: 22px; border-top: 0; margin-right: 8px; }
+
+/* ---------- 1 표지 */
+.cover { grid-template-rows: 96px auto minmax(0, 1fr) 64px; }
+.cover .top { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--navy); margin: 0 -80px; padding: 0 80px; font-size: 24px; color: var(--muted); }
+.cover .top b { color: var(--navy); font-size: 26px; }
+.cover .tt { padding: 64px 0 40px; border-bottom: 1px solid var(--rule); }
+.cover h1 { margin: 0; font-size: 64px; line-height: 1.28; letter-spacing: -0.025em; font-weight: 700; color: var(--navy); }
+.cover h1 .s2 { display: block; margin-top: 14px; font-size: 46px; font-weight: 500; color: var(--ink); letter-spacing: -0.015em; }
+.cover .low { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 72px; padding-top: 40px; min-height: 0; }
+.cover .q { display: grid; align-content: space-between; min-height: 0; padding-bottom: 28px; }
+.cover .badge { display: inline-block; font-size: 26px; font-weight: 700; color: #fff; background: var(--navy-2); padding: 4px 14px; margin-bottom: 20px; }
+.cover .q p { font-size: 40px; line-height: 1.5; font-weight: 500; max-width: 1100px; }
+.cover .who { display: grid; grid-template-columns: auto auto auto; justify-content: start; border-top: 3px solid var(--navy); }
+.cover .who div { padding: 18px 40px 0 0; margin-right: 40px; border-right: 1px solid var(--rule); }
+.cover .who div:last-child { border-right: 0; margin-right: 0; }
+.cover .who .k { display: block; font-size: 24px; color: var(--muted); }
+.cover .who b { font-size: 30px; }
+.cover figure { margin: 0; display: grid; grid-template-rows: auto auto; gap: 8px; align-content: start; }
+.cover figcaption { font-size: 24px; color: var(--muted); line-height: 1.4; }
+
+/* ---------- 2 비교 설계 */
+.body.center { display: grid; align-content: center; padding-bottom: 24px; }
+.dg text { font-family: var(--body); }
+.dg .t-h { font-size: 30px; font-weight: 700; }
+.dg .t-b { font-size: 24px; fill: var(--muted); }
+.dg .t-w { font-size: 28px; font-weight: 700; fill: #fff; }
+.dg .t-m { font: 700 26px var(--mono); }
+.dg .wire { fill: none; stroke: var(--navy); stroke-width: 3; }
+.dg .wire.back { stroke: var(--muted); stroke-dasharray: 9 7; }
+
+/* ---------- 3 지표 정의 */
+.mods6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); border-top: 2px solid var(--navy); border-left: 1px solid var(--rule); height: calc(100% - 58px); }
+.mod { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 20px 28px 18px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; min-width: 0; }
+.mod .h { display: flex; align-items: baseline; gap: 14px; }
+.mod .id { font: 700 28px var(--mono); color: var(--navy); }
+.mod .nm { font-size: 32px; font-weight: 700; }
+.mod .tag { margin-left: auto; font-size: 24px; font-weight: 700; padding: 0 10px; border: 2px solid currentColor; color: var(--muted); white-space: nowrap; }
+.mod.must { background: var(--navy-bg); }
+.mod.must .tag { color: var(--navy); }
+.mod .q { font-size: 26px; font-weight: 500; }
+.mod .how { color: var(--muted); font-size: 26px; }
+.mod .v { font-size: 54px; font-weight: 700; line-height: 1; color: var(--navy); font-variant-numeric: tabular-nums; }
+.mod .v small { font-size: 26px; font-weight: 500; color: var(--muted); margin-left: 10px; }
+.capline { margin-top: 16px; color: var(--muted); }
+
+/* ---------- 4~6 평가 엔진 구축: 입력 자료 구축 → 엔진 계산 → 독립 대조 → 결과 */
+.pipe { display: grid; height: 100%; grid-template-rows: 56px repeat(2, minmax(0, 1fr)); padding-bottom: 14px; }
+.pipe .stg { display: flex; align-items: center; gap: 10px; padding: 0 22px 0 36px; color: #fff; font-size: 26px; font-weight: 700; white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%, 22px 50%); margin-right: -14px; }
+.pipe .stg.first { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%); padding-left: 22px; }
+.pipe .stg.last { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 22px 50%); margin-right: 0; }
+.pipe .stg i { font: 700 24px var(--mono); font-style: normal; opacity: .9; }
+.pipe .s1 { background: var(--navy); } .pipe .s2 { background: var(--navy-2); } .pipe .s3 { background: var(--navy-3); } .pipe .s4 { background: #0f2742; }
+.pipe .corner { }
+.pipe .rl { border-top: 2px solid var(--navy); background: var(--navy-bg); padding: 16px 12px; display: grid; align-content: start; justify-items: center; text-align: center; gap: 2px; }
+.pipe .rl .id { font: 700 30px var(--mono); color: var(--navy); }
+.pipe .rl .nm { font-size: 26px; font-weight: 700; color: var(--navy); line-height: 1.25; }
+.pipe .c { border-top: 2px solid var(--navy); border-left: 1px solid var(--rule); padding: 14px 20px 10px; min-width: 0; min-height: 0; display: grid; align-content: start; gap: 8px; }
+.pipe .c.span2 { grid-row: span 2; }
+.pipe .li { display: grid; gap: 8px; }
+.pipe .li li { padding-left: 18px; position: relative; }
+.pipe .li li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--navy-3); }
+.pipe .li b { color: var(--ink); }
+.pipe .li .mut { display: block; }
+.pipe ol.fx { display: grid; gap: 6px; counter-reset: f; }
+.pipe ol.fx li { counter-increment: f; display: grid; grid-template-columns: 34px minmax(0, 1fr); }
+.pipe ol.fx li::before { content: counter(f); font: 700 26px/1.35 var(--mono); color: var(--navy); }
+.pipe .ck { display: inline-block; font-size: 24px; font-weight: 700; color: var(--ok); background: var(--ok-bg); padding: 0 10px; white-space: nowrap; }
+.pipe .ng { display: inline-block; font-size: 24px; font-weight: 700; color: var(--warn); background: #fbe9e7; padding: 0 10px; white-space: nowrap; }
+.pipe .res { background: #f7f9fc; align-content: center; justify-items: start; }
+.pipe .res .big { font-size: 64px; line-height: 1; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.pipe .res .lbl { font-size: 26px; font-weight: 700; }
+.pipe .fig { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.pipe .cap { color: var(--muted); }
+.pipe svg { display: block; }
+
+/* ---------- 7 대결 규칙 */
+.s7 { display: grid; grid-template-columns: minmax(0, 1fr) 700px; grid-template-rows: auto auto; align-content: space-between; column-gap: 56px; height: 100%; padding-bottom: 28px; font-size: 26px; }
+.s7 h3 { margin: 0 0 12px; font-size: 30px; color: var(--navy); display: flex; align-items: center; gap: 12px; }
+.s7 h3 svg { width: 38px; height: 38px; color: var(--navy); }
+.bt { width: 100%; border-collapse: collapse; }
+.bt th { font-size: 24px; font-weight: 500; color: var(--muted); text-align: left; padding: 0 14px 10px; border-bottom: 2px solid var(--navy); white-space: nowrap; }
+.bt td { padding: 18px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; font-variant-numeric: tabular-nums; font-size: 27px; }
+.bt td.r { font: 700 28px var(--mono); color: var(--navy); width: 72px; }
+.loop { grid-column: 1 / -1; display: grid; grid-template-columns: 170px repeat(3, minmax(0, 1fr) 56px) minmax(0, 1fr) 70px; align-items: stretch; border-top: 2px solid var(--navy); padding-top: 22px; }
+.loop .lk { font-size: 26px; font-weight: 700; color: var(--ai); align-self: center; line-height: 1.3; }
+.loop .lp { border: 2px solid var(--ai); background: var(--ai-bg); padding: 14px 18px; display: grid; align-content: center; line-height: 1.35; }
+.loop .lp b { color: var(--ai); }
+.loop .lp.eng { border-color: var(--navy); background: var(--navy-bg); }
+.loop .lp.eng b { color: var(--navy); }
+.loop .ar { display: grid; place-items: center; color: var(--muted); }
+.loop .ar svg { width: 40px; height: 40px; }
+.bt td.bud { font-weight: 700; white-space: nowrap; }
+.bt td.who { color: var(--muted); white-space: nowrap; }
+.bt tr.r4 td { background: #f7f9fc; }
+.iso { border: 2px solid var(--navy); padding: 24px 28px; display: grid; gap: 14px; align-content: start; }
+.iso dl { margin: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px 16px; }
+.iso dt { font-weight: 700; color: var(--navy); }
+.iso dd { margin: 0; }
+.audit { display: grid; grid-template-columns: repeat(3, auto) minmax(0, 1fr); border: 2px solid var(--ok); margin-top: 22px; }
+.audit div { padding: 12px 20px; border-right: 1px solid var(--ok); display: grid; }
+.audit div:last-child { border-right: 0; align-content: center; color: var(--muted); }
+.audit .k { color: var(--muted); }
+.audit .v { font-size: 28px; font-weight: 700; color: var(--ok); }
+
+/* ---------- 8 대결 결과 */
+.s8 { display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 48px; height: 100%; padding-bottom: 16px; }
+.rt { width: 100%; border-collapse: collapse; }
+.rt th { font-size: 24px; font-weight: 500; line-height: 1.3; color: var(--muted); text-align: left; padding: 0 12px 10px; vertical-align: bottom; border-bottom: 2px solid var(--navy); }
+.rt td { padding: 20px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 28px; font-variant-numeric: tabular-nums; }
+.rt td.r { width: 66px; font: 700 28px var(--mono); color: var(--navy); }
+.rt td.cond { font-size: 24px; line-height: 1.35; }
+.rt td.cond small, .rt td small { display: block; font-size: 24px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.rt td.z { color: var(--muted); font-weight: 700; }
+.rt td.aiv { background: var(--ai-bg); font-weight: 700; color: var(--ai); }
+.rt td.win { font-weight: 700; font-size: 30px; }
+.rt td.win.hit { color: var(--ai); }
+.rt td.win.no { color: var(--muted); }
+.rt th.c-ai { color: var(--ai); } .rt th.c-ga { color: var(--ga); }
+.s8 .chart { display: grid; grid-template-rows: auto auto auto; gap: 8px; align-content: start; }
+.s8 .chart .h { font-size: 26px; font-weight: 700; }
+
+/* ---------- 9 4차 대결 */
+.s9 { display: grid; grid-template-columns: 880px minmax(0, 1fr); gap: 40px; height: 100%; padding-bottom: 14px; }
+.s9 .chart { display: grid; grid-template-rows: auto auto auto; gap: 6px; align-content: start; }
+.plans4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px; min-height: 0; }
+.plans4 figure { margin: 0; border: 1px solid var(--rule); display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.plans4 figure.real { border-color: var(--rnd); }
+.plans4 figure.pick { border: 3px solid var(--ai); }
+.plans4 svg { width: 100%; height: 100%; display: block; min-height: 0; }
+.plans4 figcaption { padding: 6px 12px 8px; border-top: 1px solid var(--rule); font-size: 24px; line-height: 1.3; }
+.plans4 figcaption b { display: block; }
+.plans4 figcaption .d { color: var(--ai); font-weight: 700; }
+
+/* ---------- 10 3D */
+.s10 { display: grid; grid-template-columns: minmax(0, 1fr) 580px; gap: 32px; height: 100%; padding-bottom: 14px; }
+.v3-stage { position: relative; border: 2px solid var(--navy); background: #fff; overflow: hidden; touch-action: none; min-height: 0; }
+.v3-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; outline: none; }
+.v3-stage canvas:active { cursor: grabbing; }
+.v3-stage.focused { border-color: var(--ai); box-shadow: 0 0 0 3px var(--ai); }
+.v3-hud { position: absolute; left: 14px; top: 14px; display: grid; gap: 2px; padding: 10px 16px; background: rgba(255,255,255,.92); border: 1px solid var(--rule); pointer-events: none; }
+.v3-hud b { font-size: 26px; }
+.v3-hud span { font-size: 24px; color: var(--muted); }
+.v3-keys { position: absolute; right: 14px; bottom: 14px; padding: 6px 14px; background: rgba(255,255,255,.94); border: 1px solid var(--rule); font-size: 24px; color: var(--muted); pointer-events: none; }
+.v3-stage.focused .v3-keys { color: var(--ai); border-color: var(--ai); font-weight: 700; }
+.v3-load { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; color: var(--muted); background: #fff; text-align: center; padding: 40px; }
+.v3-side { display: grid; gap: 10px; align-content: start; min-width: 0; overflow: hidden; }
+.v3-side .lbl { font-size: 24px; color: var(--muted); margin-bottom: 6px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--navy); }
+.seg button { font-size: 24px; font-weight: 700; padding: 10px; background: #fff; color: var(--navy); border: 0; cursor: pointer; min-height: 54px; }
+.seg button + button { border-left: 2px solid var(--navy); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.v3-side select { width: 100%; font-size: 24px; padding: 8px 12px; border: 2px solid var(--rule); background: #fff; color: var(--ink); min-height: 52px; }
+.time { display: grid; grid-template-columns: auto minmax(0, 1fr) 96px; gap: 14px; align-items: center; }
+.time input { width: 100%; accent-color: var(--ai); height: 36px; }
+.time output { font: 700 28px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.btn { font-size: 24px; font-weight: 700; padding: 8px 14px; background: #fff; color: var(--navy); border: 2px solid var(--navy); cursor: pointer; min-height: 50px; }
+.btn[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.cams { display: flex; flex-wrap: wrap; gap: 8px; }
+.v3t { width: 100%; border-collapse: collapse; font-size: 24px; font-variant-numeric: tabular-nums; }
+.v3t th, .v3t td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: right; }
+.v3t th:first-child, .v3t td:first-child { text-align: left; }
+.v3t th { font-weight: 500; color: var(--muted); }
+.v3t td.d { font-weight: 700; }
+.v3t td.up { color: var(--ok); } .v3t td.dn { color: var(--warn); }
+.v3-unit { font-size: 24px; line-height: 1.35; border-left: 5px solid var(--ai); padding: 4px 12px 6px; background: var(--paper); }
+.v3-unit .ok { color: var(--ok); font-weight: 700; } .v3-unit .no { color: var(--warn); font-weight: 700; }
+.v3-unit .shots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.v3-unit .shots .btn { min-height: 42px; padding: 2px 12px; }
+
+/* ---------- 11 결론과 한계 */
+.s11 { display: grid; grid-template-columns: 820px minmax(0, 1fr); gap: 56px; height: 100%; padding-bottom: 16px; }
+.s11 .chart { display: grid; grid-template-rows: auto auto auto; gap: 10px; align-content: start; }
+.s11 .chart .h { font-size: 26px; font-weight: 700; }
+.concl { display: grid; gap: 22px; counter-reset: c; }
+.concl li { counter-increment: c; display: grid; grid-template-columns: 48px minmax(0, 1fr); font-size: 28px; line-height: 1.5; }
+.s11 > div:last-child { display: grid; align-content: space-between; padding-bottom: 8px; }
+.limit { font-size: 26px; }
+.concl li::before { content: counter(c); font: 700 30px/1.45 var(--mono); color: var(--navy); }
+.limit { margin-top: 24px; border: 2px solid var(--navy); padding: 16px 24px; display: grid; gap: 6px; }
+.limit .k { font-weight: 700; color: var(--navy); }
+.limit ul { display: grid; gap: 4px; }
+.limit li { padding-left: 18px; position: relative; }
+.limit li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--navy-3); }
+
+/* ---------- 12 발전 계획 */
+.s12 { display: grid; grid-template-rows: auto auto auto; align-content: space-evenly; padding-bottom: 12px; font-size: 26px; }
+.road { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 2px solid var(--navy); }
+.st { padding: 16px 14px 20px; border-right: 1px solid var(--rule); display: grid; gap: 8px; align-content: start; min-width: 0; min-height: 320px; }
+.st .n { font-size: 24px; }
+.st:last-child { border-right: 0; }
+.st .bar { height: 10px; background: var(--rule); }
+.st.now .bar { background: var(--navy); }
+.st .n { font-weight: 700; color: var(--muted); }
+.st.now .n { color: var(--navy); }
+.st b { font-size: 28px; line-height: 1.3; }
+.st span { color: var(--muted); line-height: 1.4; }
+.st.now { background: var(--navy-bg); }
+.props { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.prop { border: 2px solid var(--navy); padding: 20px 24px; display: grid; gap: 8px; align-content: start; }
+.prop .id { font-weight: 700; color: var(--navy); }
+.prop b { font-size: 30px; line-height: 1.35; }
+.prop span { color: var(--muted); line-height: 1.5; }
+.more { color: var(--muted); line-height: 1.5; }
+.more b { color: var(--ink); font-family: var(--mono); }
+
+/* ---------- 발표자 노트 */
+#notes { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; background: #fff; border-top: 3px solid var(--navy); z-index: 50; display: grid; grid-template-columns: minmax(0, 1fr) 300px; font-size: max(18px, 1.6vh); }
+#notes[hidden] { display: none; }
+#notes .txt { padding: 16px 28px; overflow: auto; line-height: 1.65; }
+#notes .txt h4 { margin: 0 0 6px; font-size: 1.05em; color: var(--navy); }
+#notes .txt p { margin: 0 0 8px; }
+#notes .txt .stage-dir { color: var(--ai); font-weight: 700; }
+#notes .meta { border-left: 1px solid var(--rule); padding: 16px 20px; display: grid; gap: 10px; align-content: start; font-size: .95em; }
+#notes .meta .big, #notes .meta #nt-el, #notes .meta #nt-tot, #notes .meta #nt-sum { font-family: var(--mono); }
+#notes .meta .big { font-size: 1.6em; font-weight: 700; }
+#notes .meta .over { color: var(--warn); }
+#notes .meta .nx { font-family: var(--body); color: var(--muted); line-height: 1.4; }
+#notes .meta button { font: inherit; padding: 6px 10px; border: 1px solid var(--navy); background: #fff; cursor: pointer; }
+.slide-note { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .slide.enter { animation: in .24s ease-out; }
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main id="stage" aria-roledescription="발표 슬라이드">
+
+<!-- 1 표지 ─────────────────────────────────────────── -->
+<section class="slide cover" data-time="20" data-sec="" data-title="표지" aria-label="1. 표지">
+  <div class="top"><b>캡스톤디자인 2 · 중간점검 발표</b><span class="num">2026.11.30</span></div>
+  <div class="tt">
+    <h1 id="paper-title">AI를 이용한 아파트 동배치 최적화에 관한 연구: <span class="s2">법규 검증 평가 엔진 구축과 유전 알고리즘 비교 실험</span></h1>
+  </div>
+  <div class="low">
+    <div class="q">
+      <div>
+        <span class="badge">기존 연구 질문</span>
+        <p>“AI는 법규를 지키며 사업성과 쾌적성을 함께 맞춘 단지 배치를 유전 알고리즘보다 빨리 찾는가”</p>
+      </div>
+      <div class="who">
+        <div><span class="k">발표자</span><b>김동현</b></div>
+        <div><span class="k">소속</span><b>전남대학교 건축학부 건축공학전공</b></div>
+        <div><span class="k">발표일</span><b class="num">2026.11.30</b></div>
+      </div>
+    </div>
+    <figure>
+      <svg id="cover-plan" width="520" height="430" viewBox="0 0 520 430" role="img" aria-label="실험 대지 래미안 라클래시 배치도. 동 위 숫자는 층수"></svg>
+      <figcaption>실험 대지: 래미안 라클래시(서울 강남구 삼성동, 679세대). 동 카탈로그 재현 배치, 숫자 = 층수</figcaption>
+    </figure>
+  </div>
+  <footer class="ft"><span class="src"></span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>안녕하십니까, 건축공학전공 김동현입니다. 발표 제목은 “AI를 이용한 아파트 동배치 최적화에 관한 연구: 법규 검증 평가 엔진 구축과 유전 알고리즘 비교 실험”입니다.</p>
+    <p>출발점은 “AI가 법규를 지키며 사업성과 쾌적성을 함께 맞춘 단지 배치를 유전 알고리즘보다 빨리 찾는가”라는 질문입니다. 실험 대지는 오른쪽의 래미안 라클래시입니다.</p>
+  </aside>
+</section>
+
+<!-- 2 비교 설계 ─────────────────────────────────────────── -->
+<section class="slide" data-time="30" data-sec="1.1" data-title="비교 설계" aria-label="2. 비교 설계" hidden>
+  <header class="hd"><span class="sec">1.1</span><span class="ttl">비교 설계</span><span class="chap">1. 연구 방법</span></header>
+  <h2 class="claim">배치안을 만드는 방식만 셋으로 다르고, 채점은 <em>같은 평가 엔진</em>이 합니다</h2>
+  <div class="body center">
+    <svg class="dg" width="1760" height="660" viewBox="0 0 1760 660" role="img" aria-label="구성도: 랜덤 탐색, NSGA-II, AI-추론이 만든 배치안을 같은 Python 평가 엔진(M1~M6)이 채점하고, 법규 통과 여부와 목표 점수를 실제 라클래시 점수와 비교한다. 점수와 위반 메시지는 다음 안을 만드는 데 되돌아간다.">
+      <defs>
+        <marker id="ah" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#1e3a5f"/></marker>
+        <marker id="ahg" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#475569"/></marker>
+      </defs>
+      <!-- 방식 세 가지 -->
+      <g>
+        <rect x="2" y="6" width="520" height="160" fill="#fff" stroke="#64707d" stroke-width="2.5"/>
+        <text class="t-h" x="30" y="54" fill="#64707d">랜덤 탐색</text>
+        <text class="t-b" x="30" y="96">동 위치·형식·층수를 무작위로</text>
+        <text class="t-b" x="30" y="132">뽑아 배치안을 낸다</text>
+      </g>
+      <g>
+        <rect x="2" y="216" width="520" height="160" fill="#e5edf6" stroke="#1f5c99" stroke-width="2.5"/>
+        <text class="t-h" x="30" y="264" fill="#1f5c99">NSGA-II (유전 알고리즘)</text>
+        <text class="t-b" x="30" y="306">점수가 좋은 안끼리 교배·변이를</text>
+        <text class="t-b" x="30" y="342">되풀이해 다음 세대를 만든다</text>
+      </g>
+      <g>
+        <rect x="2" y="426" width="520" height="160" fill="#fcefd9" stroke="#9c5400" stroke-width="2.5"/>
+        <text class="t-h" x="30" y="474" fill="#9c5400">AI-추론 (Claude)</text>
+        <text class="t-b" x="30" y="516">위반 메시지를 읽고 이유를 적은 뒤</text>
+        <text class="t-b" x="30" y="552">다음 안을 낸다 · 계산 코드 금지</text>
+      </g>
+      <!-- 방식 → 엔진 -->
+      <path class="wire" d="M522 86 H600 M522 296 H600 M522 506 H600 M600 86 V506"/>
+      <path class="wire" d="M600 296 H698" marker-end="url(#ah)"/>
+      <text class="t-b" x="612" y="282" style="fill:#1e3a5f;font-weight:700">배치안</text>
+      <!-- 엔진 -->
+      <g>
+        <rect x="700" y="56" width="500" height="480" fill="#fff" stroke="#1e3a5f" stroke-width="3"/>
+        <rect x="700" y="56" width="500" height="68" fill="#1e3a5f"/>
+        <text class="t-w" x="728" y="101">Python 평가 엔진</text>
+        <text class="t-b" x="728" y="166" style="fill:#0f172a;font-size:26px;font-weight:700">배치안 하나를 여섯 지표로 채점</text>
+        <g class="t-m">
+          <rect x="728" y="190" width="212" height="72" fill="#e9eef5" stroke="#1e3a5f" stroke-width="2"/>
+          <text x="748" y="236" fill="#1e3a5f">M1</text><text x="800" y="236" style="font:700 26px var(--body)" fill="#0f172a">법규</text>
+          <rect x="960" y="190" width="212" height="72" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="980" y="236" fill="#1e3a5f">M2</text><text x="1032" y="236" style="font:700 26px var(--body)" fill="#0f172a">사업성</text>
+          <rect x="728" y="276" width="212" height="72" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="748" y="322" fill="#1e3a5f">M3</text><text x="800" y="322" style="font:700 26px var(--body)" fill="#0f172a">일조</text>
+          <rect x="960" y="276" width="212" height="72" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="980" y="322" fill="#1e3a5f">M4</text><text x="1032" y="322" style="font:700 26px var(--body)" fill="#0f172a">조망</text>
+          <rect x="728" y="362" width="212" height="72" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="748" y="408" fill="#1e3a5f">M5</text><text x="800" y="408" style="font:700 26px var(--body)" fill="#0f172a">바람길</text>
+          <rect x="960" y="362" width="212" height="72" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="980" y="408" fill="#1e3a5f">M6</text><text x="1032" y="408" style="font:700 26px var(--body)" fill="#0f172a">동선</text>
+        </g>
+        <text class="t-b" x="728" y="480">M1 = 통과 조건</text>
+        <text class="t-b" x="728" y="514">M2~M6 = 목표 점수</text>
+      </g>
+      <!-- 엔진 → 결과 -->
+      <path class="wire" d="M1200 296 H1260 M1260 86 V506"/>
+      <path class="wire" d="M1260 86 H1318" marker-end="url(#ah)"/>
+      <path class="wire" d="M1260 296 H1318" marker-end="url(#ah)"/>
+      <path class="wire" d="M1260 506 H1318" marker-end="url(#ah)"/>
+      <g>
+        <rect x="1320" y="6" width="438" height="160" fill="#fff" stroke="#1e3a5f" stroke-width="2.5"/>
+        <text class="t-h" x="1346" y="54" fill="#1e3a5f">법규 통과 여부</text>
+        <text class="t-b" x="1346" y="96">한 항목이라도 어기면</text>
+        <text class="t-b" x="1346" y="132">부적합안</text>
+      </g>
+      <g>
+        <rect x="1320" y="216" width="438" height="160" fill="#fff" stroke="#1e3a5f" stroke-width="2.5"/>
+        <text class="t-h" x="1346" y="264" fill="#1e3a5f">목표 점수</text>
+        <text class="t-b" x="1346" y="306">사업성·일조·조망·</text>
+        <text class="t-b" x="1346" y="342">바람길·동선</text>
+      </g>
+      <g>
+        <rect x="1320" y="426" width="438" height="160" fill="#f1f3f5" stroke="#64707d" stroke-width="2.5"/>
+        <text class="t-h" x="1346" y="474" fill="#475569">기준선: 실제 라클래시</text>
+        <text class="t-b" x="1346" y="516">같은 엔진으로 채점한 점수를</text>
+        <text class="t-b" x="1346" y="552">넘는 안이 나오는가</text>
+      </g>
+      <!-- 되먹임 -->
+      <path class="wire back" d="M950 536 V630 H262 V590" marker-end="url(#ahg)"/>
+      <text class="t-b" x="290" y="620" style="fill:#475569">점수·위반 메시지를 돌려받아 다음 안을 만든다 (NSGA-II·AI)</text>
+    </svg>
+  </div>
+  <footer class="ft"><span class="src">근거: docs/대결_설계.md, 아티팩트 “연구 계획”</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>연구 방법입니다. 배치안을 만드는 방식만 셋으로 다르고, 채점은 모두 같은 Python 평가 엔진이 합니다.</p>
+    <p>랜덤 탐색, 배치 최적화에 가장 많이 쓰는 유전 알고리즘 NSGA-II, 그리고 엔진이 돌려준 위반 메시지를 읽고 이유를 적은 뒤 고치는 AI-추론입니다. AI는 계산 코드를 쓰지 못하게 했습니다.</p>
+    <p>실제 라클래시 배치도 같은 엔진으로 채점해 기준선으로 씁니다.</p>
+  </aside>
+</section>
+
+<!-- 3 지표 정의 ─────────────────────────────────────────── -->
+<section class="slide" data-time="35" data-sec="2.1" data-title="평가 엔진 지표 정의 (M1~M6)" aria-label="3. 지표 정의" hidden>
+  <header class="hd"><span class="sec">2.1</span><span class="ttl">평가 엔진 지표 정의 (M1~M6)</span><span class="chap">2. 평가 엔진 구축</span></header>
+  <h2 class="claim">배치안 하나를 여섯 지표로 채점합니다. <em>M1 법규는 통과 조건</em>, M2~M6은 목표 점수입니다</h2>
+  <div class="body">
+    <div class="mods6">
+      <div class="mod must"><div class="h"><span class="id">M1</span><span class="nm">법규</span><span class="tag">통과 조건</span></div><div class="q">지을 수 있는 배치인가?</div><div class="how">인동거리·정북 일조·채광 사선·대지 안의 공지·건폐율·용적률·소방 접근 등 17항목을 2D로 검사</div><div class="v">위반 0건</div></div>
+      <div class="mod"><div class="h"><span class="id">M2</span><span class="nm">사업성</span><span class="tag">점수</span></div><div class="q">용적률을 얼마나 채우나?</div><div class="how">동 형식의 세대 구성 × 층수로 연면적을 합산하고, 용적률 ÷ 상한(295.95%)</div><div class="v num">99.98%</div></div>
+      <div class="mod"><div class="h"><span class="id">M3</span><span class="nm">일조</span><span class="tag">점수</span></div><div class="q">동지에 해가 드는 세대는?</div><div class="how">거실 창마다 2분 간격 태양 광선. 9~15시 연속 2시간 또는 8~16시 누적 4시간(판례 기준)</div><div class="v num">66.7%</div></div>
+      <div class="mod"><div class="h"><span class="id">M4</span><span class="nm">조망</span><span class="tag">점수</span></div><div class="q">공원·한강이 보이는 세대는?</div><div class="how">거실 창 정면 ±60° 안에서 주변 건물 너머로 공원·하천이 기준 각도 이상 보이는가</div><div class="v num">23.9%</div></div>
+      <div class="mod"><div class="h"><span class="id">M5</span><span class="nm">바람길</span><span class="tag">점수</span></div><div class="q">여름 바람이 단지를 통과하나?</div><div class="how">바람 방향에서 본 입면의 뚫린 비율(홍콩 PNAP APP-152 판정), 30년 여름 풍향으로 가중</div><div class="v num">39.9%</div></div>
+      <div class="mod"><div class="h"><span class="id">M6</span><span class="nm">동선</span><span class="tag">점수</span></div><div class="q">단지 안 광장은 얼마나 넓은가?</div><div class="how">지름 30m 원이 굴러다니는 가장 큰 빈 땅 ÷ 대지 면적. 역까지 보행거리도 함께 계산</div><div class="v num">21.8%<small>광장 5,760m²</small></div></div>
+    </div>
+    <p class="capline">큰 숫자는 실제 라클래시를 엔진의 동 카탈로그로 재현한 배치의 값입니다. 3.2절 대결 표의 기준선과 같습니다.</p>
+  </div>
+  <footer class="ft"><span class="src">근거: docs/법규·사업성·일조·조망·바람길·동선_근거.md, viewer3d/scene.json</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>평가 엔진은 여섯 지표입니다. M1 법규는 점수가 아니라 통과 조건이라, 하나라도 어기면 부적합안입니다.</p>
+    <p>M2 사업성은 용적률을 상한까지 얼마나 채웠는지, M3 일조는 동지에 판례 기준만큼 해가 드는 세대 비율, M4 조망은 공원이나 한강이 보이는 세대 비율입니다. M5 바람길은 여름 바람 방향에서 본 입면이 얼마나 뚫려 있는지, M6 동선은 단지 안 광장의 크기입니다.</p>
+    <p>큰 숫자는 실제 라클래시를 엔진의 동 카탈로그로 재현한 배치의 값이고, 뒤의 대결 표와 같은 값입니다.</p>
+  </aside>
+</section>
+
+<!-- 4 M1 법규 + M2 사업성 ─────────────────────────────────────────── -->
+<section class="slide" data-time="45" data-sec="2.2" data-title="M1 법규 · M2 사업성" aria-label="4. M1 법규, M2 사업성" hidden>
+  <header class="hd"><span class="sec">2.2</span><span class="ttl">M1 법규 · M2 사업성</span><span class="chap">2. 평가 엔진 구축</span></header>
+  <h2 class="claim">공공 자료로 구축한 엔진이 실제 라클래시를 <em>위반 0건 · 연면적 99.99%</em>로 재현했습니다</h2>
+  <div class="body">
+    <div class="pipe" style="grid-template-columns: 112px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.25fr) 290px;">
+      <div class="corner"></div>
+      <div class="stg s1 first"><i>①</i>입력 자료 구축</div>
+      <div class="stg s2"><i>②</i>엔진 계산</div>
+      <div class="stg s3"><i>③</i>독립 대조</div>
+      <div class="stg s4 last"><i>④</i>결과</div>
+
+      <div class="rl"><span class="id">M1</span><span class="nm">법규</span></div>
+      <div class="c"><ul class="li">
+        <li><b>대지 경계·도로</b><span class="mut">연속지적도 + 단지배치도 좌표화 (경계 잔차 90%가 0.5m 안)</span></li>
+        <li><b>법령 원문 7종</b><span class="mut">건축법·시행령, 서울 건축·도시계획 조례 등 2026.11.12 시행본</span></li>
+        <li><b>토지이용계획 확인원</b><span class="mut">3종일반주거, 접한 도로 35~37m</span></li>
+      </ul></div>
+      <div class="c"><ul class="li">
+        <li>인동·정북·채광·공지·건폐율·용적률·소방 등 17항목 2D 검사</li>
+        <li>위반마다 근거 조항·부족 거리·고칠 방법 출력</li>
+        <li>1회 <b class="num">0.44초</b></li>
+      </ul></div>
+      <div class="c"><p><b>원문을 읽고 고친 세 가지</b></p><ol class="fx">
+        <li><span>정북 일조 기준이 시행령에서 건축법 제61조로 이동 (11.12 시행)</span></li>
+        <li><span>서울 인동거리의 근거 없는 최소 10m 삭제</span></li>
+        <li><span>상업지역 공동주택은 채광·인동 적용 제외</span></li>
+      </ol></div>
+      <div class="c res"><span class="big">위반 0건</span><span class="lbl">실제 허가와 일치</span><span class="mut">동을 0.3m씩 옮긴 88회 재검사: 확정 위반 없음</span></div>
+
+      <div class="rl"><span class="id">M2</span><span class="nm">사업성</span></div>
+      <div class="c"><ul class="li">
+        <li><b>건축물대장</b><span class="mut">동별 층수·연면적, 세대수 679</span></li>
+        <li><b>동호수표</b><span class="mut">동·라인별 평형·최고층 (셀 색을 픽셀로 판독)</span></li>
+        <li><b>동 형식 카탈로그 7종</b><span class="mut">단지배치도 외곽선과 99.99% 이상 겹침</span></li>
+      </ul></div>
+      <div class="c"><ul class="li">
+        <li>라인별 세대 공급면적 합 + 부대시설 = 연면적</li>
+        <li>용적률 ÷ 상한 295.95% = 점수</li>
+      </ul></div>
+      <div class="c"><ul class="li">
+        <li><b>라클래시 연면적</b> <span class="ck">99.99%</span><span class="mut num">엔진 74,660 / 대장 74,664m²</span></li>
+        <li><b>다른 단지 2곳 세대수</b> <span class="ck">일치</span><span class="mut num">개포 루체하임 850/850 · 반포 라클라스 848/848 (다른 시공사 포함)</span></li>
+      </ul></div>
+      <div class="c res"><span class="big num">99.98%</span><span class="lbl">사업성 점수</span><span class="mut">카탈로그 재현 배치 · 세대수 679</span></div>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: docs/법규_근거.md, docs/사업성_근거.md, data/raclassy/확인_기록.md, docs/법령원문/</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>이제 엔진을 어떻게 만들었는지입니다. 세 장 모두 입력 자료 구축, 엔진 계산, 독립 대조, 결과 순서로 말씀드립니다.</p>
+    <p>법규는 연속지적도와 단지배치도로 대지 경계와 도로를 만들고, 법령 원문 일곱 가지를 직접 넣었습니다. 원문을 대조하며 세 군데를 고쳤습니다. 이번 달 개정으로 정북 일조 기준이 법으로 옮겨진 것, 서울 인동거리의 근거 없는 10미터, 상업지역 예외입니다. 실제 라클래시는 위반 0건으로 실제 허가와 맞습니다.</p>
+    <p>사업성은 건축물대장과 동호수표로 세대 구성을 넣었습니다. 연면적이 대장과 99.99% 맞았고, 다른 단지 두 곳에서도 세대수가 정확히 맞았습니다.</p>
+  </aside>
+</section>
+
+<!-- 5 M3 일조 + M4 조망 ─────────────────────────────────────────── -->
+<section class="slide" data-time="45" data-sec="2.3" data-title="M3 일조 · M4 조망" aria-label="5. M3 일조, M4 조망" hidden>
+  <header class="hd"><span class="sec">2.3</span><span class="ttl">M3 일조 · M4 조망</span><span class="chap">2. 평가 엔진 구축</span></header>
+  <h2 class="claim">일조는 Radiance와 <em>162,960개 판정이 모두 같았고</em>, 조망은 손계산 테스트로 확인했습니다</h2>
+  <div class="body">
+    <div class="pipe" style="grid-template-columns: 112px 488px minmax(0, 1fr) minmax(0, 1.2fr) 250px;">
+      <div class="corner"></div>
+      <div class="stg s1 first"><i>①</i>입력 자료 구축</div>
+      <div class="stg s2"><i>②</i>엔진 계산</div>
+      <div class="stg s3"><i>③</i>독립 대조</div>
+      <div class="stg s4 last"><i>④</i>결과</div>
+
+      <div class="rl"><span class="id">M3</span><span class="nm">일조</span></div>
+      <div class="c span2">
+        <svg id="m-ctx" width="446" height="300" viewBox="0 0 446 300" role="img" aria-label="대지 주변 지도: 주변 건물, 공원 필지, 한강·탄천 필지"></svg>
+        <div class="legend"><span><i class="sw" style="background:#94a3b8"></i>주변 건물</span><span><i class="sw" style="background:#1baf7a;opacity:.6"></i>공원</span><span><i class="sw" style="background:#2a78d6;opacity:.6"></i>하천</span></div>
+        <ul class="li">
+          <li><b>주변 건물</b><span class="mut">서울 GIS 건물통합정보 반경 1.5km 8,940동 → 그림자가 닿는 174동</span></li>
+          <li><b>공원·하천</b><span class="mut">연속지적도 지목 공원 35필지·하천 57필지</span></li>
+          <li><b>태양 위치</b><span class="mut">ladybug Sunpath, 동지 진태양시 (남중고도 손계산과 0.04° 차)</span></li>
+        </ul>
+      </div>
+      <div class="c"><ul class="li">
+        <li>거실 창 679점에서 2분 간격으로 태양 쪽 광선</li>
+        <li>연속 2시간(9~15시) 또는 누적 4시간(8~16시)이면 확보</li>
+        <li>1회 <b class="num">0.6초</b></li>
+      </ul></div>
+      <div class="c">
+        <svg id="m-rad" width="440" height="180" viewBox="0 0 440 180" role="img" aria-label="세대별 동지 누적 일조 시간: 엔진 대 Radiance. 모든 점이 대각선 위"></svg>
+        <p><b>Radiance 광선 추적</b> <span class="ck">0 / 162,960 다름</span></p>
+        <p class="cap">세대별 누적 일조(시간), 가로 엔진·세로 Radiance. 대조 장면: 원래 외곽선 배치</p>
+      </div>
+      <div class="c res"><span class="big num">66.7%</span><span class="lbl">일조 확보 세대</span></div>
+
+      <div class="rl"><span class="id">M4</span><span class="nm">조망</span></div>
+      <div class="c"><ul class="li">
+        <li>거실 창 정면 ±60°, 방위 1°마다 3m 간격 시선 1,400m</li>
+        <li>1ha 이상 공원 5° 또는 700m 안 공원 10°, 하천 5° 이상 보이면 조망</li>
+        <li>1회 <b class="num">1.2초</b></li>
+      </ul></div>
+      <div class="c"><p><b>손계산 테스트 4종</b> <span class="ck">일치</span></p><ul class="li">
+        <li>벽 너머 처음 보이는 거리 = z·s/(z−30)</li>
+        <li>시야 밖(뒤쪽) 공원은 제외</li>
+        <li>맞닿은 필지 합치기, 1ha 미만 제외</li>
+        <li>대지 안 옛 건물 빼기</li>
+      </ul></div>
+      <div class="c res"><span class="big num">23.9%</span><span class="lbl">자연 조망 세대</span></div>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: docs/일조_근거.md, docs/조망_근거.md, data/m3_check/radiance_result.json, data/raclassy/context/</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>일조와 조망입니다. 서울시 GIS 건물 자료에서 단지에 그림자가 닿을 수 있는 주변 건물 174동을 골라 넣었고, 연속지적도에서 공원과 하천 필지를 뽑았습니다.</p>
+    <p>일조는 세대 거실 창마다 동지 2분 간격으로 태양 쪽 광선을 쏴 판례 기준으로 판정합니다. 같은 장면을 광선 추적 프로그램 Radiance로 계산했더니 16만 2천여 개 판정이 하나도 다르지 않았습니다.</p>
+    <p>조망은 창 정면 좌우 60도 안에서 공원과 하천이 보이는지를 보고, 손계산 테스트로 확인했습니다. 실제 라클래시는 일조 66.7%, 조망 23.9%입니다.</p>
+  </aside>
+</section>
+
+<!-- 6 M5 바람길 + M6 동선 ─────────────────────────────────────────── -->
+<section class="slide" data-time="45" data-sec="2.4" data-title="M5 바람길 · M6 동선" aria-label="6. M5 바람길, M6 동선" hidden>
+  <header class="hd"><span class="sec">2.4</span><span class="ttl">M5 바람길 · M6 동선</span><span class="chap">2. 평가 엔진 구축</span></header>
+  <h2 class="claim">바람길은 CFD와 <em>순위 상관 0.96</em>으로 맞았지만, 보행 풍속은 못 맞혀 ‘바람길’로만 씁니다</h2>
+  <div class="body">
+    <div class="pipe" style="grid-template-columns: 112px minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.15fr) 250px;">
+      <div class="corner"></div>
+      <div class="stg s1 first"><i>①</i>입력 자료 구축</div>
+      <div class="stg s2"><i>②</i>엔진 계산</div>
+      <div class="stg s3"><i>③</i>독립 대조</div>
+      <div class="stg s4 last"><i>④</i>결과</div>
+
+      <div class="rl"><span class="id">M5</span><span class="nm">바람길</span></div>
+      <div class="c"><div class="fig">
+        <svg id="m-rose" width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="여름 풍향 빈도(16방위). 서남서와 남서가 각 11%로 가장 많음"></svg>
+        <ul class="li">
+          <li><b>ERA5 재분석 30년</b><span class="mut">1996~2025 시간별 풍향 262,992개</span></li>
+          <li><b>여름 주풍향</b><span class="mut">서남서·남서 각 11%</span></li>
+        </ul>
+      </div></div>
+      <div class="c"><ul class="li">
+        <li>바람 방향에서 본 입면의 투과율 (홍콩 PNAP APP-152 판정 규칙)</li>
+        <li>16방위 × 5각도, 여름 풍향 빈도로 가중</li>
+        <li>1회 <b class="num">0.3초</b></li>
+      </ul></div>
+      <div class="c">
+        <svg id="m-cfd" width="420" height="150" viewBox="0 0 420 150" role="img" aria-label="M5 투과율과 CFD 저층 통과 흐름의 산점도, 12케이스"></svg>
+        <p><b>OpenFOAM CFD 12케이스</b><span class="mut" style="display:block">배치 4개 × 바람 3방향</span></p>
+        <p>순위 상관: 저층 통과 흐름 <span class="ck">0.96</span></p>
+        <p>보행 높이 풍속 <span class="ng">0.45 못 맞힘</span></p>
+      </div>
+      <div class="c res"><span class="big num">39.9%</span><span class="lbl">여름 투과율</span><span class="mut">‘바람길’ 지표로만 씀</span></div>
+
+      <div class="rl"><span class="id">M6</span><span class="nm">동선</span></div>
+      <div class="c"><div class="fig">
+        <svg id="m-walk" width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="단지 출입구 4곳에서 청담역 출구까지 보행망 최단 경로"></svg>
+        <ul class="li">
+          <li><b>OSM 보행망</b><span class="mut">청담역 출구 8곳</span></li>
+          <li><b>출입구 4곳</b><span class="mut">단지배치도 표시를 좌표화</span></li>
+        </ul>
+      </div></div>
+      <div class="c"><ul class="li">
+        <li>현관 → 출입구 → 역 출구 최단 경로 (1m 격자, 16방향)</li>
+        <li>지름 30m 원이 굴러다니는 가장 큰 빈 땅 = 광장</li>
+      </ul></div>
+      <div class="c"><p><b>손계산 테스트 7개</b> <span class="ck">일치</span></p><ul class="li">
+        <li>80m 벽 돌아가기 <span class="num">109.8m ↔ 엔진 111.2m (+1.3%)</span></li>
+        <li>빈 100m 대지 광장 <span class="num">9,807 ↔ 9,806m²</span></li>
+      </ul></div>
+      <div class="c res"><span class="big num">21.8%</span><span class="lbl">광장 5,760m²</span><span class="mut">청담역 세대 평균 144m</span></div>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: docs/바람길_근거.md, docs/바람길_CFD.md, docs/동선_근거.md, data/wind/, data/cfd/compare.json</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>바람길과 동선입니다. 바람은 ERA5 재분석 30년치 풍향으로 여름 바람 빈도를 만들었고, 동선은 OpenStreetMap 보행망과 청담역 출구, 단지배치도의 출입구 네 곳을 넣었습니다.</p>
+    <p>바람길은 홍콩 건축국 지침의 입면 투과율로 계산합니다. CFD 열두 케이스와 비교하니 단지를 빠져나가는 저층 흐름과는 순위 상관 0.96으로 잘 맞았지만, 보행자가 느끼는 풍속은 0.45로 맞히지 못했습니다. 그래서 이 지표는 ‘바람길’로만 씁니다.</p>
+    <p>동선은 1미터 격자 최단 경로와 지름 30미터 광장으로 계산하고, 손계산 테스트 일곱 개로 확인했습니다.</p>
+  </aside>
+</section>
+
+<!-- 7 대결 규칙 · AI 격리 ─────────────────────────────────────────── -->
+<section class="slide" data-time="30" data-sec="3.1" data-title="대결 규칙 · AI 격리" aria-label="7. 대결 규칙과 AI 격리" hidden>
+  <header class="hd"><span class="sec">3.1</span><span class="ttl">대결 규칙 · AI 격리</span><span class="chap">3. 비교 실험</span></header>
+  <h2 class="claim">같은 엔진, 같은 예산으로 겨뤘고, AI는 <em>정답을 모르는 격리 상태</em>에서 시작했습니다</h2>
+  <div class="body s7">
+    <div>
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>같은 예산: 차수별 조건</h3>
+      <table class="bt">
+        <thead><tr><th></th><th>조건</th><th>예산</th><th>참가</th></tr></thead>
+        <tbody>
+          <tr><td class="r">1차</td><td>다섯 목표 (사업성 포함)</td><td class="bud">각 200회</td><td class="who">랜덤·NSGA-II 시드 3 · AI 1회</td></tr>
+          <tr><td class="r">2차</td><td>사업성 99% 이상</td><td class="bud">각 200회</td><td class="who">랜덤·NSGA-II 시드 3 · AI 1회</td></tr>
+          <tr><td class="r">3차</td><td>사업성 99% + 동 형식별 실제 층수 상한</td><td class="bud">각 200회</td><td class="who">랜덤·NSGA-II 시드 3 · AI 1회</td></tr>
+          <tr class="r4"><td class="r">4차</td><td>사업성 99.9% 이상</td><td class="bud">각 6시간</td><td class="who">NSGA-II 시드 1 · AI 1회</td></tr>
+        </tbody>
+      </table>
+      <p class="mut" style="margin-top:14px">2차부터 사업성은 통과 조건, 목표는 일조·조망·바람길·동선 넷. 법규를 어긴 안도 평가 1회로 셉니다.</p>
+    </div>
+    <div>
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>AI 격리</h3>
+      <div class="iso">
+        <dl>
+          <dt>시작</dt><dd>프로젝트 밖 격리 폴더, 새 Claude Code 창</dd>
+          <dt>받은 것</dt><dd>대지·규칙·동 카탈로그·목표 (brief.md)</dd>
+          <dt>못 보는 것</dt><dd>실제 배치의 값, NSGA-II 결과</dd>
+          <dt>명령</dt><dd>평가(eval.sh) 하나. 계산 코드 금지, 판단만</dd>
+        </dl>
+      </div>
+      <div class="audit">
+        <div><span class="k">점검</span><span class="v">대화 기록 전수</span></div>
+        <div><span class="k">폴더 밖</span><span class="v num">0</span></div>
+        <div><span class="k">계산 명령</span><span class="v num">0</span></div>
+        <div>1~4차 모두 통과</div>
+      </div>
+    </div>
+    <div class="loop" aria-label="AI-추론 한 회차의 흐름">
+      <span class="lk">AI-추론<br>한 회차</span>
+      <div class="lp"><b>읽기</b>규칙·지난 결과·위반 메시지</div>
+      <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      <div class="lp"><b>판단</b>고칠 이유를 글로 적고 배치안 JSON 작성</div>
+      <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      <div class="lp eng"><b>평가</b>eval.sh → Python 엔진</div>
+      <span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      <div class="lp eng"><b>결과</b>적합 여부·점수·위반 메시지</div>
+      <span class="ar" aria-hidden="true" title="다음 회차"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></span>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: docs/대결_설계.md, out/experiment/raclassy/ai_runs/*/audit.json</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>대결 규칙입니다. 1차는 다섯 목표에 평가 200회, 2차는 사업성 99%를 통과 조건으로, 3차는 여기에 동 형식별 실제 층수 상한을 더했습니다. 4차는 사업성 99.9%에 횟수 대신 같은 6시간을 줬습니다. 법규를 어긴 안도 한 번으로 셉니다.</p>
+    <p>AI는 실제 배치와 GA 결과를 볼 수 없는 격리 폴더에서 시작했고, 끝난 뒤 대화 기록을 전부 점검해 폴더 밖 접근과 계산 명령이 없었음을 네 번 모두 확인했습니다.</p>
+  </aside>
+</section>
+
+<!-- 8 대결 결과 ─────────────────────────────────────────── -->
+<section class="slide" data-time="40" data-sec="3.2" data-title="대결 결과 (1~4차)" aria-label="8. 1~4차 대결 결과" hidden>
+  <header class="hd"><span class="sec">3.2</span><span class="ttl">대결 결과 (1~4차)</span><span class="chap">3. 비교 실험</span></header>
+  <h2 class="claim">네 차례 모두, 법규를 다 지키는 적합안은 <em class="ai">AI-추론만</em> 찾았습니다</h2>
+  <div class="body s8">
+    <div>
+      <table class="rt" id="res-table">
+        <thead><tr><th></th><th>조건 · 예산</th><th>랜덤</th><th class="c-ga">NSGA-II</th><th class="c-ai">AI-추론<br>적합안</th><th>실제를 모든<br>목표에서 이긴<br>AI 안</th><th>하이퍼볼륨<br>AI (실제<br>0.014)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="mut" style="margin-top:14px">칸의 숫자는 법규를 다 지킨 적합안 수. 랜덤·NSGA-II는 1~3차 시드 3개 합, 4차 NSGA-II는 시드 1개.</p>
+    </div>
+    <div class="chart">
+      <div class="h">1차: 가장 덜 어긴 안의 위반량</div>
+      <div class="legend" id="res-legend"></div>
+      <svg id="res-cv" width="640" height="520" viewBox="0 0 640 520" role="img" aria-label="평가 횟수에 따른 최소 위반량. AI는 21회째 0, 랜덤과 NSGA-II는 200회 끝까지 0에 닿지 못함"></svg>
+      <p class="mut">위반량 = 부족한 거리(m) 등의 합. 0이면 적합안. 하이퍼볼륨 = 적합안들이 여러 목표를 함께 덮는 넓이.</p>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: out/experiment/raclassy/*.summary.json, ai_runs/*/evals.jsonl (이긴 안은 evals.jsonl에서 다시 셈)</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>결과를 한 장에 모았습니다. 조건을 네 번 바꿨는데, 랜덤과 NSGA-II는 네 번 모두 법규를 다 지키는 안을 하나도 찾지 못했습니다. AI는 매번 백 개 넘게 찾았고, 첫 적합안은 11회에서 21회째에 나왔습니다.</p>
+    <p>오른쪽은 1차에서 가장 덜 어긴 안의 위반량입니다. AI는 21회째에 0에 닿았고, 랜덤과 NSGA-II는 200회 끝까지 닿지 못했습니다.</p>
+    <p>실제 배치를 모든 목표에서 이긴 안은 2차 132개, 4차 1,169개였고, 1차와 3차는 0개였습니다. 이 0은 결론에서 다시 말씀드립니다.</p>
+  </aside>
+</section>
+
+<!-- 9 4차 대결 ─────────────────────────────────────────── -->
+<section class="slide" data-time="35" data-sec="3.3" data-title="4차 대결 (각 6시간)" aria-label="9. 4차 대결" hidden>
+  <header class="hd"><span class="sec">3.3</span><span class="ttl">4차 대결 (각 6시간)</span><span class="chap">3. 비교 실험</span></header>
+  <h2 class="claim">6시간을 줘도 NSGA-II는 적합안 0개, AI-추론은 3.3시간에 실제를 이긴 안 <em class="ai">1,169개</em>를 냈습니다</h2>
+  <div class="body s9">
+    <div class="chart">
+      <div class="legend"><span><i style="border-color:var(--ai)"></i>AI-추론</span><span><i style="border-color:var(--ga)"></i>NSGA-II</span><span><i style="border-color:var(--ink);border-top-style:dashed;border-top-width:3px"></i>실제 배치</span></div>
+      <svg id="r4-time" width="880" height="590" viewBox="0 0 880 590" role="img" aria-label="실제로 돈 시간에 따른 하이퍼볼륨과 최소 위반량"></svg>
+      <p class="mut">가로축은 실제로 돈 시간(AI의 사용 한도 대기 약 15시간은 뺌). AI는 주간 사용량 상한으로 3.34시간에 끝남.</p>
+    </div>
+    <div class="plans4" id="r4-plans"></div>
+  </div>
+  <footer class="ft"><span class="src">근거: data/experiment_report/plans_far999h6/ (curves.json, info.json), viewer3d/scene.json</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>4차는 공정성 반론에 답하려고 평가 횟수 대신 같은 6시간을 줬습니다.</p>
+    <p>NSGA-II는 6시간에 5만 7천 번을 평가했지만 적합안은 0개였고, 1.6시간 뒤로는 위반량이 더 줄지 않았습니다.</p>
+    <p>AI는 16회째, 14분 만에 첫 적합안을 냈고, 3.3시간 동안 실제를 이긴 안 1,169개를 냈습니다. 오른쪽은 AI가 고른 세 안으로, 일조와 광장이 크게 늘었습니다. AI는 사용량 한도로 GA보다 짧게 돌았지만 결론의 방향은 같습니다.</p>
+  </aside>
+</section>
+
+<!-- 10 3D 비교 ─────────────────────────────────────────── -->
+<section class="slide" data-time="30" data-sec="3.4" data-title="3D 비교 (4차 균형안)" aria-label="10. 3D 비교" hidden>
+  <header class="hd"><span class="sec">3.4</span><span class="ttl">3D 비교 (4차 균형안)</span><span class="chap">3. 비교 실험</span></header>
+  <h2 class="claim">같은 대지, 다른 매스: <em>동지 그림자와 높이</em>를 직접 돌려 봅니다</h2>
+  <div class="body s10 v3" id="v3">
+    <div class="v3-stage" id="v3-stage">
+      <canvas id="v3-canvas" tabindex="0" aria-label="배치안 3D 모형. 끌어서 돌리고 휠로 확대합니다. Esc를 누르면 슬라이드 넘김 키로 돌아갑니다."></canvas>
+      <div class="v3-hud" aria-live="polite"><b id="v3-hud-plan">불러오는 중</b><span id="v3-hud-time"></span><span id="v3-hud-cam"></span></div>
+      <div class="v3-keys" id="v3-keys">모형을 누르면 3D 조작 · 넘김은 아래 단추</div>
+      <div class="v3-load" id="v3-load">3D 모형을 불러오는 중입니다</div>
+    </div>
+    <div class="v3-side">
+      <div>
+        <div class="lbl">배치안</div>
+        <div class="seg" role="group" aria-label="실제와 AI 안 전환"><button type="button" id="v3-real" aria-pressed="false">실제 라클래시</button><button type="button" id="v3-ai" aria-pressed="true">AI 안</button></div>
+        <select id="v3-pick" aria-label="AI 안 고르기" style="margin-top:8px"></select>
+      </div>
+      <div>
+        <div class="lbl">동지 진태양시</div>
+        <div class="time"><button type="button" class="btn" id="v3-play" aria-pressed="false">재생</button><input type="range" id="v3-slider" min="0" max="48" step="1" value="24" aria-label="동지 진태양시"><output id="v3-out" for="v3-slider">12:00</output></div>
+      </div>
+      <div>
+        <div class="lbl">시점</div>
+        <div class="cams" id="v3-cams" role="group" aria-label="시점">
+          <button type="button" class="btn" data-cam="air" aria-pressed="true">조감</button>
+          <button type="button" class="btn" data-cam="sky" aria-pressed="false">남쪽 스카이라인</button>
+          <button type="button" class="btn" data-cam="w0" aria-pressed="false" title="남쪽 저층: 대지 중심선 남쪽 기준점 4층에 가장 가까운 남향 세대">창①</button>
+          <button type="button" class="btn" data-cam="w1" aria-pressed="false" title="가운데 중층: 대지 중심 15층에 가장 가까운 남향 세대">창②</button>
+          <button type="button" class="btn" data-cam="w2" aria-pressed="false" title="북쪽 고층: 대지 중심선 북쪽 기준점 25층에 가장 가까운 남향 세대">창③</button>
+        </div>
+      </div>
+      <table class="v3t" id="v3-tbl"><thead><tr><th>엔진 값</th><th>실제</th><th id="v3-colname">AI 안</th><th>차이</th></tr></thead><tbody></tbody></table>
+      <div class="v3-unit" id="v3-unit" hidden></div>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">모형: Blender 장면. 햇빛·그림자는 보여 주기용, 판정은 엔진 값. 근거: viewer3d/scene.json</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>같은 대지를 3D로 보겠습니다. 지금 화면은 4차 균형안입니다.</p>
+    <p class="stage-dir">[실제 라클래시 누름]</p>
+    <p>실제 라클래시는 탑상형 두 동을 34층으로 올리고, 나머지는 27~30층입니다.</p>
+    <p class="stage-dir">[AI 안 누름 → 시간 슬라이더를 움직임]</p>
+    <p>AI 안은 긴 판상형을 34층까지 올리고 남쪽 동을 낮췄습니다. 슬라이더를 움직이면 동지 그림자가 바뀝니다. 그림자는 보여 주기용이고, 판정은 엔진 값입니다.</p>
+    <p class="stage-dir">(시간이 남으면) [창② 누름 → 렌더 시각 09:20 누름 → 실제/AI 번갈아 누름]</p>
+    <p>가운데 15층 세대의 창밖입니다. 같은 9시 20분에 실제 배치에서는 앞 동 사이로 해가 보이고, AI 안에서는 앞 동에 가립니다. 11시에는 반대입니다. 하루 합계로는 AI 안이 6.2시간, 실제가 3.7시간입니다.</p>
+    <p class="stage-dir">(모형을 누르면 3D 조작. Esc 또는 화면 아래 단추로 다음 장)</p>
+  </aside>
+</section>
+
+<!-- 11 결론과 한계 ─────────────────────────────────────────── -->
+<section class="slide" data-time="35" data-sec="4.1" data-title="결론과 한계" aria-label="11. 결론과 한계" hidden>
+  <header class="hd"><span class="sec">4.1</span><span class="ttl">결론과 한계</span><span class="chap">4. 결론</span></header>
+  <h2 class="claim">적합안은 AI만 찾았지만, 실제 설계를 이긴 힘의 상당 부분은 <em>34층 높이</em>였습니다</h2>
+  <div class="body s11">
+    <div class="chart">
+      <div class="h">AI 균형안이 실제보다 나은 정도 (%p)</div>
+      <div class="legend"><span><i class="sw" style="background:#e0a75a"></i>2차 · 층수 상한 없음</span><span><i class="sw" style="background:#64707d"></i>3차 · 실제 층수 상한</span><span><i class="sw" style="background:var(--ai)"></i>4차 · 층수 상한 없음</span></div>
+      <svg id="concl-bars" width="820" height="610" viewBox="0 0 820 610" role="img" aria-label="2·3·4차 AI 균형안의 일조·조망·바람길·동선이 실제보다 나은 정도. 3차는 일조·조망·바람길이 실제보다 낮음"></svg>
+    </div>
+    <div>
+      <ol class="concl">
+        <li><span>같은 엔진에서 법규를 다 지키는 적합안은 <b>네 번 모두 AI만</b> 찾았습니다. 랜덤·NSGA-II는 0개(6시간 57,072회 포함).</span></li>
+        <li><span><b>1차(다섯 목표)와 3차(실제 층수 상한)는 실제 배치를 모든 목표에서 이긴 안이 0개</b>였습니다. 이긴 안은 2·4차에서만 나왔습니다.</span></li>
+        <li><span>2·4차의 승리는 긴 판상형을 <b>34층까지 올린 덕이 큽니다</b>(실제 105형 28층, 107형 27층). 층수를 묶자 조망·바람길이 실제보다 낮았습니다. 탑상형으로 높이의 틈을 만든 실제 설계의 판단이 엔진 지표로도 확인된 셈입니다.</span></li>
+      </ol>
+      <div class="limit">
+        <span class="k">한계</span>
+        <ul>
+          <li>대지 1곳, AI 실행 1회, 4차 NSGA-II 시드 1개의 시범 결과</li>
+          <li>“엔진 기준으로 이겼다”는 뜻. 경관 심의, 평형 구성, 공사비, 지하 주차, 조경은 보지 않음</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: 아티팩트 “발표 요약” 각 차 결론, docs/대결_설계.md, viewer3d/scene.json</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>결론입니다. 같은 엔진에서 법규를 다 지키는 안은 네 번 모두 AI만 찾았습니다.</p>
+    <p>다만 분명히 말씀드릴 점이 있습니다. 1차와 3차에서는 실제 배치를 모든 목표에서 이긴 안이 0개였습니다. 이긴 2차와 4차는 층수 상한이 없는 조건이었고, AI는 긴 판상형을 34층까지 올렸습니다. 실제 층수를 상한으로 준 3차에서는 조망과 바람길이 실제보다 낮았습니다.</p>
+    <p>탑상형을 섞어 높이로 틈을 만든 실제 설계의 판단이 엔진으로도 확인된 셈입니다. 그리고 이것은 대지 1곳, AI 실행 1회의 시범 결과입니다.</p>
+  </aside>
+</section>
+
+<!-- 12 발전 계획 ─────────────────────────────────────────── -->
+<section class="slide" data-time="25" data-sec="4.2" data-title="발전 계획" aria-label="12. 발전 계획" hidden>
+  <header class="hd"><span class="sec">4.2</span><span class="ttl">발전 계획</span><span class="chap">4. 결론 · 이 발표 뒤 진행</span></header>
+  <h2 class="claim">다음 목표는 처음 보는 대지에서 <em>평형과 배치까지 정하는</em> 생성 시스템입니다</h2>
+  <div class="body s12">
+    <div class="road">
+      <div class="st now"><div class="bar"></div><span class="n">단계 1 · ~12월 중순</span><b>초기 엔진 AI 검증 마무리</b><span>대지 3곳, 반복 3회, H 조건(AI 40회 → NSGA-II 160회)</span></div>
+      <div class="st"><div class="bar"></div><span class="n">단계 2 · +1~3개월</span><b>지형 엔진</b><span>경사지 높이 산정, 절토·성토</span></div>
+      <div class="st"><div class="bar"></div><span class="n">단계 3 · +2~5개월</span><b>설계 엔진</b><span>평형 모듈로 동 생성</span></div>
+      <div class="st"><div class="bar"></div><span class="n">단계 4 · +4~6개월</span><b>입주자 만족·사업성 점수</b><span>세대 단위 점수, 분양 수입 − 공사비</span></div>
+      <div class="st"><div class="bar"></div><span class="n">단계 5 · +5~9개월</span><b>생성 시스템</b><span>지번만 넣으면 3안과 설명서</span></div>
+      <div class="st"><div class="bar"></div><span class="n">단계 6 · 계속</span><b>검증 확대</b><span>준공 단지 5곳 이상</span></div>
+      <div class="st"><div class="bar"></div><span class="n">단계 7 · +8~12개월</span><b>외부 공간</b><span>조경·단지 출입구</span></div>
+    </div>
+    <div class="props">
+      <div class="prop"><span class="id">A1 · 단계 1</span><b>AI가 찾은 전략을 GA에 넘김</b><span>23° 회전 격자, 열 간격 0.5H, 남저북고를 규칙으로 만들어 NSGA-II의 출발점으로</span></div>
+      <div class="prop"><span class="id">A6 · 단계 1부터</span><b>재현성 장치</b><span>설정 고정, 조건마다 3회 이상 반복, 비용 기록, 격리 점검 자동화</span></div>
+      <div class="prop"><span class="id">C1 · 단계 1 시제품</span><b>목표 고정 모드</b><span>사업성 99.99%·일조 70%처럼 정한 수치를 지키며 나머지를 최적화. 불가능하면 경계를 보여 줌</span></div>
+    </div>
+    <p class="more">그 밖의 제안: <b>A2</b> 전국 준공 단지 50곳+ 자료 · <b>A5</b> 전국 조례 법규 지식 베이스 · <b>B4</b> 이웃 일조·조망·경관 영향 · <b>B7</b> 리모델링·주상복합 등 다른 사업 유형</p>
+  </div>
+  <footer class="ft"><span class="src">근거: 아티팩트 “발전 계획” 탭 (단계 1~7, 추가 제안 11.25 선정), 교수님 피드백</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>앞으로의 계획입니다. 단계 1은 12월 중순까지 대지 세 곳과 반복 실행으로 지금 결과를 굳히는 것입니다. AI가 찾은 23도 회전 격자를 규칙으로 만들어 GA에 넘기는 실험과, 정한 수치를 지키며 나머지를 최적화하는 기능을 먼저 시험합니다.</p>
+    <p>그 뒤로 경사지, 평형과 동 생성, 입주자 만족 점수로 넓혀 갑니다. 교수님께서 주신 입주자 관점 피드백은 단계 4의 세대 단위 점수로 반영하겠습니다. 감사합니다.</p>
+  </aside>
+</section>
+
+<nav id="nav" aria-label="슬라이드 넘김">
+  <button type="button" id="nav-prev" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" id="nav-next" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" class="txt" id="nav-notes" aria-pressed="false" title="발표자 노트 (N)">노트</button>
+</nav>
+</main>
+
+<aside id="notes" hidden aria-label="발표자 노트">
+  <div class="txt" id="notes-txt"></div>
+  <div class="meta">
+    <div><span id="nt-slide"></span></div>
+    <div>이 장 <span class="big" id="nt-plan"></span></div>
+    <div>경과 <span id="nt-el">0:00</span> · 누적 <span id="nt-tot">0:00</span> / <span id="nt-sum"></span></div>
+    <div class="nx" id="nt-next"></div>
+    <div><button type="button" id="nt-pres">발표자 보기 창 (P)</button></div>
+    <div class="nx">← → 넘김 · N 노트 · P 발표자 창 · F 전체 화면</div>
+  </div>
+</aside>
+
+<script src="data.js"></script>
+<script src="scene.js"></script>
+<script src="scene_glb.js"></script>
+<script src="realview.js"></script>
+<script>
+/* ========== 슬라이드 넘김 · 노트 ========== */
+(function () {
+  "use strict";
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var N = slides.length, cur = 0;
+  var notesEl = document.getElementById("notes");
+  var times = slides.map(function (s) { return +s.dataset.time; });
+  var total = times.reduce(function (a, b) { return a + b; }, 0);
+  var t0 = null, tSlide = Date.now(), pres = null;
+  window.DECK_TIMES = { times: times, total: total };
+
+  function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function label(i) { var s = slides[i]; return (s.dataset.sec ? s.dataset.sec + " " : "") + s.dataset.title; }
+
+  slides.forEach(function (s, i) {
+    var pg = s.querySelector(".ft .pg");
+    if (pg) pg.textContent = pad2(i + 1) + " / " + pad2(N);
+  });
+
+  function fit() {
+    var sc = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = "translate(-50%, -50%) scale(" + sc + ")";
+    window.DECK_SCALE = sc;
+    window.dispatchEvent(new CustomEvent("deckscale"));
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  function noteHTML(i) { var n = slides[i].querySelector(".slide-note"); return n ? n.innerHTML : ""; }
+  function claimText(i) { var c = slides[i].querySelector(".claim, h1"); return c ? c.textContent.replace(/\s+/g, " ").trim() : ""; }
+  function show(i, fromHash) {
+    i = Math.max(0, Math.min(N - 1, i));
+    if (i !== cur) tSlide = Date.now();
+    slides.forEach(function (s, k) { s.hidden = k !== i; s.classList.toggle("enter", k === i); });
+    cur = i;
+    stage.classList.toggle("cover-on", i === 0);
+    if (!fromHash) { try { history.replaceState(null, "", "#s" + (i + 1)); } catch (e) { location.hash = "s" + (i + 1); } }
+    if (t0 === null && i > 0) t0 = Date.now();
+    document.title = (i + 1) + "/" + N + " · 동배치 최적화 중간점검";
+    renderNotes();
+    window.dispatchEvent(new CustomEvent("slidechange", { detail: { index: i } }));
+  }
+  function go(d) { show(cur + d); }
+  window.DECK_GO = go;
+  window.DECK_SHOW = function (i) { show(i); };
+  window.DECK_CUR = function () { return cur; };
+
+  function renderNotes() {
+    var done = times.slice(0, cur).reduce(function (a, b) { return a + b; }, 0);
+    document.getElementById("notes-txt").innerHTML = "<h4>" + (cur + 1) + ". " + label(cur) + "</h4>" + noteHTML(cur);
+    document.getElementById("nt-slide").textContent = (cur + 1) + " / " + N + " · 계획 누적 " + fmt(done) + "~" + fmt(done + times[cur]);
+    document.getElementById("nt-plan").textContent = times[cur] + "초";
+    document.getElementById("nt-sum").textContent = fmt(total);
+    document.getElementById("nt-next").textContent = cur < N - 1 ? "다음: " + label(cur + 1) : "마지막 장";
+    if (pres && !pres.closed) renderPres();
+  }
+  function tick() {
+    var el = (Date.now() - tSlide) / 1000, tot = t0 ? (Date.now() - t0) / 1000 : 0;
+    var e = document.getElementById("nt-el");
+    e.textContent = fmt(el); e.className = el > times[cur] ? "over" : "";
+    document.getElementById("nt-tot").textContent = fmt(tot);
+    if (pres && !pres.closed) {
+      var d = pres.document;
+      var pe = d.getElementById("p-el"); if (pe) { pe.textContent = fmt(el) + " / " + times[cur] + "초"; pe.className = el > times[cur] ? "over" : ""; }
+      var pt = d.getElementById("p-tot"); if (pt) pt.textContent = fmt(tot) + " / " + fmt(total);
+    }
+  }
+  setInterval(tick, 500);
+
+  function toggleNotes(force) {
+    var on = typeof force === "boolean" ? force : notesEl.hidden;
+    notesEl.hidden = !on;
+    document.getElementById("nav-notes").setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  // 발표자 보기 창: 노트·다음 장·시간. 같은 키로 넘김.
+  function openPres() {
+    try { pres = window.open("", "deck-presenter", "width=1000,height=720"); } catch (e) { pres = null; }
+    if (!pres) { toggleNotes(true); return; }
+    var d = pres.document;
+    d.open();
+    d.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기</title><style>' +
+      'body{margin:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#0f172a;background:#fff;display:grid;grid-template-rows:auto 1fr auto;height:100vh}' +
+      'header{display:flex;gap:24px;align-items:baseline;padding:14px 24px;border-bottom:3px solid #1e3a5f;font-family:Consolas,monospace;font-size:20px}' +
+      'header b{font-size:28px;color:#1e3a5f}.over{color:#b3261e;font-weight:700}' +
+      '#p-txt{padding:18px 28px;font-size:26px;line-height:1.65;overflow:auto}#p-txt h4{margin:0 0 8px;font-size:24px;color:#475569}#p-txt p{margin:0 0 12px}.stage-dir{color:#9c5400;font-weight:700}' +
+      'footer{display:flex;gap:12px;align-items:center;padding:12px 24px;border-top:1px solid #cbd5e1;font-size:20px;color:#475569}footer button{font:inherit;font-size:22px;padding:8px 18px;border:2px solid #1e3a5f;background:#fff;cursor:pointer}' +
+      '</style></head><body><header><b id="p-n"></b><span>이 장 <span id="p-el"></span></span><span>누적 <span id="p-tot"></span></span></header>' +
+      '<div id="p-txt"></div><footer><button id="p-prev">이전</button><button id="p-next">다음</button><span id="p-nx"></span></footer>');
+    d.close();
+    d.getElementById("p-prev").onclick = function () { go(-1); };
+    d.getElementById("p-next").onclick = function () { go(1); };
+    d.addEventListener("keydown", onKey);
+    if (t0 === null) t0 = Date.now();
+    renderPres();
+  }
+  function renderPres() {
+    var d = pres.document;
+    if (!d.getElementById("p-txt")) return;
+    d.getElementById("p-n").textContent = (cur + 1) + " / " + N + " · " + label(cur);
+    d.getElementById("p-txt").innerHTML = "<h4>핵심 문장: " + claimText(cur) + "</h4>" + noteHTML(cur);
+    d.getElementById("p-nx").textContent = cur < N - 1 ? "다음: " + label(cur + 1) + " (" + times[cur + 1] + "초)" : "마지막 장";
+  }
+
+  function inField(t) { return t && t.closest && t.closest("input, select, textarea"); }
+  function in3D(t) { return t && t.closest && t.closest(".v3"); }
+  function onKey(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target, k = e.key;
+    // 클리커(PageUp/PageDown)는 어디서나 넘긴다
+    if (k === "PageDown") { e.preventDefault(); go(1); return; }
+    if (k === "PageUp") { e.preventDefault(); go(-1); return; }
+    if (k === "Escape") { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); return; }
+    if (inField(t)) return;
+    var lk = k.toLowerCase();
+    if (lk === "n" || k === "ㅜ") { toggleNotes(); return; }
+    if (lk === "p" || k === "ㅔ") { openPres(); return; }
+    if (lk === "f" || k === "ㄹ") { if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } else if (document.exitFullscreen) document.exitFullscreen(); return; }
+    // 3D 모형에 포커스가 있으면 화살표·스페이스는 3D 몫
+    if (in3D(t)) return;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === " " || k === "Spacebar") { e.preventDefault(); go(1); }
+    else if (k === "ArrowLeft" || k === "ArrowUp") { e.preventDefault(); go(-1); }
+    else if (k === "Home") { e.preventDefault(); show(0); }
+    else if (k === "End") { e.preventDefault(); show(N - 1); }
+  }
+  document.addEventListener("keydown", onKey);
+
+  function navBtn(id, fn) {
+    var b = document.getElementById(id);
+    b.addEventListener("click", function () { fn(); b.blur(); });
+  }
+  navBtn("nav-prev", function () { go(-1); });
+  navBtn("nav-next", function () { go(1); });
+  navBtn("nav-notes", function () { toggleNotes(); });
+  document.getElementById("nt-pres").addEventListener("click", openPres);
+  // 3D 밖을 누르면 포커스를 풀어 슬라이드 키가 다시 듣게 한다
+  stage.addEventListener("pointerdown", function (e) {
+    if (!in3D(e.target) && !e.target.closest("#nav") && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  });
+
+  function fromHash() { var m = /^#s(\d+)$/.exec(location.hash || ""); return m ? +m[1] - 1 : 0; }
+  window.addEventListener("hashchange", function () { var i = fromHash(); if (i !== cur) show(i, true); });
+  cur = -1;
+  show(fromHash(), true);
+})();
+
+/* ========== 그림 (모두 data.js · scene.js의 기록 값) ========== */
+(function () {
+  "use strict";
+  var D = window.DECK, S = window.SCENE;
+  if (!D || !S) return;
+  function el(svg, html) { svg.insertAdjacentHTML("beforeend", html); }
+  function lin(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) / (d1 - d0) * (r1 - r0); }; }
+  function pts(arr) { return arr.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "); }
+  function pct(v) { return (v * 100).toFixed(1) + "%"; }
+  function nf(v) { return v.toLocaleString("ko-KR"); }
+  function planByName(re) { return S.plans.filter(function (p) { return re.test(p.name); })[0]; }
+  function vb(svg) { var b = svg.viewBox.baseVal; return [b.width, b.height]; }
+  // 엔진 좌표(x 동, y 북) → SVG. box = [x0, x1, y0, y1]
+  function mapper(svg, box, pad) {
+    var wh = vb(svg), W = wh[0], H = wh[1];
+    var s = Math.min((W - 2 * pad) / (box[1] - box[0]), (H - 2 * pad) / (box[3] - box[2]));
+    var ox = (W - (box[1] - box[0]) * s) / 2, oy = (H - (box[3] - box[2]) * s) / 2;
+    var f = function (p) { return [ox + (p[0] - box[0]) * s, oy + (box[3] - p[1]) * s]; };
+    f.s = s; return f;
+  }
+  function bbox(rings) {
+    var b = [Infinity, -Infinity, Infinity, -Infinity];
+    rings.forEach(function (r) { r.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.max(b[1], p[0]); b[2] = Math.min(b[2], p[1]); b[3] = Math.max(b[3], p[1]); }); });
+    return b;
+  }
+
+  /* 배치도 */
+  function drawPlan(svg, plan, opt) {
+    opt = opt || {};
+    var P = mapper(svg, bbox([S.site]), opt.pad || 16);
+    var h = '<polygon class="pl-site" points="' + pts(S.site.map(P)) + '"/>';
+    plan.buildings.forEach(function (b) {
+      h += '<polygon class="pl-' + b.kind + '" points="' + pts(b.ring.map(P)) + '"><title>' + b.id + "동 " + b.floors + "층</title></polygon>";
+    });
+    if (opt.labels) {
+      plan.buildings.forEach(function (b) {
+        if (b.kind === "amen" || b.id.indexOf("-") >= 0) return;
+        var cx = 0, cy = 0; b.ring.forEach(function (p) { cx += p[0]; cy += p[1]; });
+        var c = P([cx / b.ring.length, cy / b.ring.length]);
+        h += '<text class="pl-lab" x="' + c[0].toFixed(1) + '" y="' + c[1].toFixed(1) + '" style="font-size:' + (opt.fs || 24) + 'px">' + b.floors + "</text>";
+      });
+    }
+    if (opt.north) {
+      var wh = vb(svg), nx = wh[0] - 30, ny = 14;
+      h += '<path d="M' + nx + " " + (ny + 52) + " L" + nx + " " + ny + '" stroke="#0f172a" stroke-width="3"/><path d="M' + (nx - 9) + " " + (ny + 14) + " L" + nx + " " + ny + " L" + (nx + 9) + " " + (ny + 14) + '" fill="none" stroke="#0f172a" stroke-width="3"/>' +
+        '<text class="pl-n" x="' + nx + '" y="' + (ny + 80) + '" style="font-size:24px">N</text>';
+    }
+    el(svg, h);
+  }
+  var real = S.plans[0];
+  drawPlan(document.getElementById("cover-plan"), real, { labels: true, fs: 24, north: true, pad: 12 });
+
+  /* 2.3 주변 지도: 주변 건물(GIS) · 공원 · 하천 */
+  (function () {
+    var svg = document.getElementById("m-ctx"), c = S.center;
+    var box = [c[0] - 560, c[0] + 1300, c[1] - 480, c[1] + 771];
+    var P = mapper(svg, box, 0), wh = vb(svg), h = "";
+    h += '<defs><clipPath id="ctxclip"><rect x="0" y="0" width="' + wh[0] + '" height="' + wh[1] + '"/></clipPath></defs><rect width="' + wh[0] + '" height="' + wh[1] + '" fill="#f4f6f9"/>';
+    h += '<g clip-path="url(#ctxclip)">';
+    S.targets.forEach(function (t) { h += '<polygon points="' + pts(t.ring.map(P)) + '" fill="' + (t.kind === "river" ? "#2a78d6" : "#1baf7a") + '" fill-opacity=".55"/>'; });
+    S.context.forEach(function (b) { h += '<polygon points="' + pts(b.ring.map(P)) + '" fill="#94a3b8"/>'; });
+    h += '<polygon points="' + pts(S.site.map(P)) + '" fill="#e9eef5" stroke="#1e3a5f" stroke-width="2.5"/>';
+    real.buildings.forEach(function (b) { h += '<polygon points="' + pts(b.ring.map(P)) + '" fill="#1e3a5f"/>'; });
+    h += "</g>";
+    // 축척 500m, 북
+    var L = 500 * P.s, x0 = 16, y0 = wh[1] - 18;
+    h += '<rect x="' + (x0 - 6) + '" y="' + (y0 - 36) + '" width="' + (L + 84) + '" height="46" fill="#fff" fill-opacity=".88"/>';
+    h += '<path d="M' + x0 + " " + (y0 - 6) + " V" + y0 + " H" + (x0 + L) + " V" + (y0 - 6) + '" fill="none" stroke="#0f172a" stroke-width="2.5"/>';
+    h += '<text x="' + (x0 + L + 10) + '" y="' + (y0 + 2) + '" style="font-size:24px;fill:#0f172a">500m</text>';
+    h += '<text x="' + (wh[0] - 16) + '" y="34" text-anchor="end" style="font-size:24px;font-weight:700;fill:#0f172a;paint-order:stroke;stroke:#fff;stroke-width:5px">N ↑</text>';
+    el(svg, h);
+  })();
+
+  /* 2.3 Radiance 대조 (세대별 동지 누적 일조 시간) */
+  (function () {
+    var svg = document.getElementById("m-rad"), wh = vb(svg), L = 44, R = wh[0] - 12, T = 22, B = wh[1] - 34, mx = 8;
+    var X = lin(0, mx, L, R), Y = lin(0, mx, B, T), h = "";
+    [0, 4, 8].forEach(function (v) {
+      h += '<line class="gr" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + T + '" y2="' + B + '"/><line class="gr" x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>';
+      h += '<text class="tk" x="' + X(v) + '" y="' + (B + 28) + '" text-anchor="' + (v === 0 ? "start" : v === mx ? "end" : "middle") + '">' + v + '</text>';
+      h += '<text class="tk" x="' + (L - 10) + '" y="' + (Y(v) + 8) + '" text-anchor="end">' + v + "</text>";
+    });
+    h += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(mx) + '" y2="' + Y(mx) + '" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="6 5"/>';
+    D.rad.pts.forEach(function (p) { h += '<circle cx="' + X(Math.min(p[0], mx)).toFixed(1) + '" cy="' + Y(Math.min(p[1], mx)).toFixed(1) + '" r="4" fill="#1e3a5f" fill-opacity=".35"/>'; });
+    el(svg, h);
+  })();
+
+  /* 2.4 여름 풍향 (16방위) */
+  (function () {
+    var svg = document.getElementById("m-rose"), wh = vb(svg), cx = wh[0] / 2, cy = wh[1] / 2 + 14, rmax = 70;
+    var f = D.wind.summer, fm = Math.max.apply(null, f), h = "";
+    [0.05, 0.1].forEach(function (v) { h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rmax * v / fm).toFixed(1) + '" fill="none" stroke="#cbd5e1"/>'; });
+    f.forEach(function (v, i) {
+      var a0 = (i * 22.5 - 10) * Math.PI / 180, a1 = (i * 22.5 + 10) * Math.PI / 180, r = rmax * v / fm;
+      var p0 = [cx + r * Math.sin(a0), cy - r * Math.cos(a0)], p1 = [cx + r * Math.sin(a1), cy - r * Math.cos(a1)];
+      h += '<path d="M' + cx + " " + cy + " L" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + " A" + r.toFixed(1) + " " + r.toFixed(1) + " 0 0 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + ' Z" fill="' + (v >= 0.105 ? "#1e3a5f" : "#7f97b8") + '"><title>' + D.wind.sectors[i] + " " + (v * 100).toFixed(1) + "%</title></path>";
+    });
+    h += '<text x="' + cx + '" y="28" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#0f172a">N</text>';
+    el(svg, h);
+  })();
+
+  /* 2.4 CFD 대조 (M5 투과율 ↔ 저층 통과 흐름) */
+  (function () {
+    var svg = document.getElementById("m-cfd"), wh = vb(svg), L = 64, R = wh[0] - 10, T = 10, B = wh[1] - 34;
+    var X = lin(0.28, 0.68, L, R), Y = lin(0.35, 0.78, B, T), h = "";
+    [0.3, 0.5, 0.7].forEach(function (v) { if (v > 0.68) return; h += '<line class="gr" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + T + '" y2="' + B + '"/><text class="tk" x="' + X(v) + '" y="' + (B + 28) + '" text-anchor="middle">' + Math.round(v * 100) + "%</text>"; });
+    [0.4, 0.7].forEach(function (v) { h += '<line class="gr" x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="tk" x="' + (L - 10) + '" y="' + (Y(v) + 8) + '" text-anchor="end">' + v.toFixed(1) + "</text>"; });
+    D.cfd.pts.forEach(function (p) { h += '<circle cx="' + X(p.P).toFixed(1) + '" cy="' + Y(p.low).toFixed(1) + '" r="8" fill="#1e3a5f" stroke="#fff" stroke-width="2"><title>' + p.dir + "풍 · " + p.layout + "</title></circle>"; });
+    el(svg, h);
+  })();
+
+  /* 2.4 보행 경로 (출입구 → 청담역 출구, OSM 보행망) */
+  (function () {
+    var svg = document.getElementById("m-walk"), W = D.walk;
+    var rings = [S.site].concat(W.paths).concat([W.exits]);
+    var P = mapper(svg, bbox(rings), 12), h = "";
+    h += '<polygon points="' + pts(S.site.map(P)) + '" fill="#e9eef5" stroke="#1e3a5f" stroke-width="2"/>';
+    real.buildings.forEach(function (b) { h += '<polygon points="' + pts(b.ring.map(P)) + '" fill="#94a3b8"/>'; });
+    W.paths.forEach(function (p) { h += '<polyline points="' + pts(p.map(P)) + '" fill="none" stroke="#1e3a5f" stroke-width="3" stroke-linejoin="round"/>'; });
+    W.exits.forEach(function (q) { var c = P(q); h += '<rect x="' + (c[0] - 5) + '" y="' + (c[1] - 5) + '" width="10" height="10" fill="#1f6e4a"/>'; });
+    W.gates.forEach(function (g) { var c = P(g.xy); h += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="6.5" fill="#fff" stroke="#1e3a5f" stroke-width="3"><title>' + g.name + "</title></circle>"; });
+    el(svg, h);
+  })();
+
+  /* 3.2 표 + 1차 최소 위반량 곡선 */
+  (function () {
+    var tb = document.querySelector("#res-table tbody");
+    var cond = { 1: ["다섯 목표", "각 200회"], 2: ["사업성 99% 이상", "각 200회"], 3: ["사업성 99% + 실제 층수 상한", "각 200회"], 4: ["사업성 99.9% 이상", "각 6시간"] };
+    var h = "";
+    D.rounds.forEach(function (r) {
+      var a = r.AI;
+      var rcell = r.R ? '<td class="z">0</td>' : '<td class="z">–</td>';
+      var gnote = (r.k === 1 || r.k === 2) ? "<small>5,000회도 0</small>" : r.k === 4 ? "<small>" + nf(r.GA.evals) + "회</small>" : "";
+      h += '<tr><td class="r">' + r.k + '차</td><td class="cond">' + cond[r.k][0] + "<small>" + cond[r.k][1] + "</small></td>" + rcell +
+        '<td class="z">' + r.GA.feasible + gnote + "</td>" +
+        '<td class="aiv">' + nf(a.feasible) + "<small>첫 안 " + a.first + "회째</small></td>" +
+        '<td class="win ' + (a.wins ? "hit" : "no") + '">' + nf(a.wins) + (a.wins ? "" : "<small>" + (r.k === 1 ? "다섯 목표" : "층수 상한") + "</small>") + "</td>" +
+        "<td>" + a.hv.toFixed(3) + "</td></tr>";
+    });
+    tb.innerHTML = h;
+
+    var svg = document.getElementById("res-cv"), L = 96, R = 620, T = 24, B = 430, ymax = 200;
+    var X = lin(0, 200, L, R), Y = lin(0, ymax, B, T), g = "";
+    g += '<defs><clipPath id="cvclip"><rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T + 4) + '"/></clipPath></defs>';
+    [0, 50, 100, 150, 200].forEach(function (v) { g += '<line class="gr" x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="tk" x="' + (L - 12) + '" y="' + (Y(v) + 8) + '" text-anchor="end">' + v + "</text>"; });
+    [0, 50, 100, 150, 200].forEach(function (v) { g += '<text class="tk" x="' + X(v) + '" y="' + (B + 32) + '" text-anchor="middle">' + v + "</text>"; });
+    g += '<text class="axl" x="' + ((L + R) / 2) + '" y="' + (B + 70) + '" text-anchor="middle">평가 횟수</text>';
+    function line(arr, cls) { return '<polyline clip-path="url(#cvclip)" class="' + cls + '" points="' + pts(arr.map(function (v, i) { return [X(i + 1), Y(Math.min(v, ymax + 20))]; })) + '"/>'; }
+    D.r1.R.forEach(function (a) { g += line(a, "l-r"); });
+    D.r1.GA.forEach(function (a) { g += line(a, "l-ga"); });
+    g += line(D.r1.AI, "l-ai");
+    var rEnd = D.r1.R.map(function (a) { return a[a.length - 1]; }), gEnd = D.r1.GA.map(function (a) { return a[a.length - 1]; });
+    var rMin = Math.min.apply(null, rEnd), rMax = Math.max.apply(null, rEnd), gMin = Math.min.apply(null, gEnd), gMax = Math.max.apply(null, gEnd);
+    var first = D.r1.AI.indexOf(0) + 1;
+    g += '<circle cx="' + X(first) + '" cy="' + Y(0) + '" r="9" fill="#9c5400" stroke="#fff" stroke-width="3"/>';
+    g += '<text class="lb" x="' + (X(first) + 16) + '" y="' + (Y(0) - 18) + '" style="fill:#9c5400">AI-추론: ' + first + "회째 0</text>";
+    g += '<text class="axl" transform="translate(34 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle">최소 위반량</text>';
+    document.getElementById("res-legend").innerHTML =
+      '<span><i style="border-color:var(--ai)"></i>AI-추론</span>' +
+      '<span><i style="border-color:var(--ga)"></i>NSGA-II ×3 (끝 ' + Math.round(gMin) + "~" + Math.round(gMax) + ")</span>" +
+      '<span><i style="border-color:var(--rnd);border-top-style:dotted"></i>랜덤 ×3 (끝 ' + Math.round(rMin) + "~" + Math.round(rMax) + ")</span>";
+    el(svg, g);
+  })();
+
+  /* 3.3 시간 축 곡선 + 배치도 4장 */
+  (function () {
+    var svg = document.getElementById("r4-time"), L = 100, R = 850, h = "";
+    var X = lin(0, 6, L, R);
+    var T1 = 24, B1 = 262, Y1 = lin(0, 0.06, B1, T1);
+    [0, 0.02, 0.04, 0.06].forEach(function (v) { h += '<line class="gr" x1="' + L + '" x2="' + R + '" y1="' + Y1(v) + '" y2="' + Y1(v) + '"/><text class="tk" x="' + (L - 12) + '" y="' + (Y1(v) + 8) + '" text-anchor="end">' + v.toFixed(2) + "</text>"; });
+    h += '<line class="l-real" x1="' + L + '" x2="' + R + '" y1="' + Y1(0.0139) + '" y2="' + Y1(0.0139) + '"/><text class="lb" x="' + (R - 4) + '" y="' + (Y1(0.0139) - 12) + '" text-anchor="end" style="fill:#0f172a">실제 배치 0.014</text>';
+    var ai = [[0, 0]].concat(D.r4.ai.map(function (r) { return [r[0], r[1]]; }));
+    h += '<polyline class="l-ga" points="' + pts([[X(0), Y1(0)], [X(6), Y1(0)]]) + '"/>';
+    h += '<polyline class="l-ai" points="' + pts(ai.map(function (p) { return [X(p[0]), Y1(p[1])]; })) + '"/>';
+    var last = ai[ai.length - 1];
+    h += '<circle cx="' + X(last[0]) + '" cy="' + Y1(last[1]) + '" r="8" fill="#9c5400" stroke="#fff" stroke-width="3"/>';
+    h += '<text class="lb" x="' + (X(last[0]) + 16) + '" y="' + (Y1(last[1]) + 8) + '" style="fill:#9c5400">AI 0.053 · 3.34시간에 종료</text>';
+    h += '<text class="lb" x="' + (R - 4) + '" y="' + (Y1(0) - 12) + '" text-anchor="end" style="fill:#1f5c99">NSGA-II 0 (적합안 없음)</text>';
+    h += '<text class="axl" transform="translate(32 ' + ((T1 + B1) / 2) + ') rotate(-90)" text-anchor="middle">하이퍼볼륨</text>';
+    var T2 = 318, B2 = 500, Y2 = lin(0, 140, B2, T2);
+    [0, 50, 100].forEach(function (v) { h += '<line class="gr" x1="' + L + '" x2="' + R + '" y1="' + Y2(v) + '" y2="' + Y2(v) + '"/><text class="tk" x="' + (L - 12) + '" y="' + (Y2(v) + 8) + '" text-anchor="end">' + v + "</text>"; });
+    var ga = D.r4.ga.map(function (r) { return [X(r[0]), Y2(Math.min(r[1], 140))]; });
+    h += '<polyline class="l-ga" points="' + pts(ga) + '"/>';
+    var aiCv = D.r4.ai.filter(function (r) { return r[2] !== null; }).map(function (r) { return [X(r[0]), Y2(Math.min(r[2], 140))]; });
+    h += '<polyline class="l-ai" points="' + pts(aiCv) + '"/>';
+    var gb = D.r4.ga_best;
+    h += '<circle cx="' + X(gb.t) + '" cy="' + Y2(gb.cv) + '" r="8" fill="#1f5c99" stroke="#fff" stroke-width="3"/>';
+    h += '<text class="lb" x="' + (X(gb.t) + 16) + '" y="' + (Y2(gb.cv) - 16) + '" style="fill:#1f5c99">NSGA-II ' + gb.t.toFixed(1) + "시간에 " + gb.cv.toFixed(1) + "에서 멈춤 (" + nf(D.r4.ga_evals) + "회)</text>";
+    var ff = D.r4.ai_first;
+    h += '<text class="lb" x="' + (X(ff[1] / 3600) + 14) + '" y="' + (Y2(0) - 14) + '" style="fill:#9c5400">AI 첫 적합안 ' + Math.round(ff[1] / 60) + "분</text>";
+    for (var t = 0; t <= 6; t++) h += '<text class="tk" x="' + X(t) + '" y="' + (B2 + 32) + '" text-anchor="middle">' + t + "</text>";
+    h += '<text class="axl" x="' + ((L + R) / 2) + '" y="' + (B2 + 70) + '" text-anchor="middle">실제로 돈 시간 (시간)</text>';
+    h += '<text class="axl" transform="translate(32 ' + ((T2 + B2) / 2) + ') rotate(-90)" text-anchor="middle">최소 위반량</text>';
+    el(svg, h);
+
+    var box = document.getElementById("r4-plans");
+    var list = [
+      { p: real, cls: "real", t: "실제 라클래시", key: "real" },
+      { p: planByName(/4차 AI 일조/), cls: "", t: "AI 일조 우선", key: "1204" },
+      { p: planByName(/4차 AI 광장/), cls: "", t: "AI 광장 우선", key: "1320" },
+      { p: planByName(/4차 AI 균형/), cls: "pick", t: "AI 균형", key: "1180" }
+    ];
+    list.forEach(function (it, i) {
+      var f = document.createElement("figure");
+      f.className = it.cls;
+      var o = it.p.objectives, pl = D.plaza[it.key];
+      var cap = i === 0
+        ? "<b>" + it.t + "</b>일조 " + pct(o[1]) + " · 광장 " + nf(pl) + "m²"
+        : "<b>" + it.t + " #" + it.key + "</b>일조 " + pct(o[1]) + ' <span class="d">+' + ((o[1] - real.objectives[1]) * 100).toFixed(1) + "</span> · 광장 " + nf(pl) + "m²";
+      f.innerHTML = '<svg viewBox="0 0 400 240" role="img" aria-label="' + it.t + ' 배치도"></svg><figcaption>' + cap + "</figcaption>";
+      box.appendChild(f);
+      drawPlan(f.querySelector("svg"), it.p, { pad: 8 });
+    });
+  })();
+
+  /* 4.1 균형안의 실제 대비 차이 */
+  (function () {
+    var svg = document.getElementById("concl-bars"), L = 84, R = 810, T = 40, B = 540, h = "";
+    var plans = [planByName(/2차 AI 균형/), planByName(/3차 AI 균형/), planByName(/4차 AI 균형/)];
+    var cols = ["#e0a75a", "#64707d", "#9c5400"], names = ["일조", "조망", "바람길", "동선(광장)"];
+    var Y = lin(-10, 35, B, T), gw = (R - L) / 4, bw = 50;
+    [-10, 0, 10, 20, 30].forEach(function (v) { h += '<line class="' + (v === 0 ? "ax" : "gr") + '" x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="tk" x="' + (L - 12) + '" y="' + (Y(v) + 8) + '" text-anchor="end">' + (v > 0 ? "+" : "") + v + "</text>"; });
+    names.forEach(function (nm, k) {
+      var gx = L + gw * k + gw / 2;
+      plans.forEach(function (p, j) {
+        var d = (p.objectives[k + 1] - real.objectives[k + 1]) * 100;
+        var x = gx + (j - 1) * (bw + 8) - bw / 2, y = d >= 0 ? Y(d) : Y(0), hh = Math.abs(Y(d) - Y(0));
+        h += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw + '" height="' + Math.max(hh, 2).toFixed(1) + '" fill="' + cols[j] + '"' + (j === 0 ? ' stroke="#9c5400" stroke-width="2"' : '') + '><title>' + p.name + " " + nm + " " + d.toFixed(1) + "%p</title></rect>";
+        var ty = d >= 0 ? Y(d) - 10 : Y(d) + 28;
+        h += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" style="font-size:24px;font-weight:700;letter-spacing:-0.04em;fill:' + (j === 1 ? "#475569" : "#0f172a") + '">' + (d > 0 ? "+" : "") + d.toFixed(1) + "</text>";
+      });
+      h += '<text x="' + gx + '" y="' + (B + 46) + '" text-anchor="middle" style="font-size:26px;font-weight:700;fill:#0f172a">' + nm + "</text>";
+    });
+    el(svg, h);
+  })();
+})();
+
+/* 3D 모듈이 못 뜨면(인터넷 끊김 등) 알림 */
+setTimeout(function () {
+  if (!window.__v3ok) { var l = document.getElementById("v3-load"); if (l && !l.hidden) l.textContent = "3D 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요(three.js 0.160.0, jsDelivr)."; }
+}, 15000);
+</script>
+
+<script type="module">
+/* ========== 3D 비교 (실사형): data/experiment_report/viewer3d/realview.js 를 슬라이드에 연결 ==========
+   모형은 Blender 장면에서 뽑은 glb(scene_glb.js), 수치·세대·시각은 scene.js 의 엔진 값. */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { Sky } from "three/addons/objects/Sky.js";
+
+window.__v3ok = true;
+const S = window.SCENE;
+const $ = (id) => document.getElementById(id);
+const fmtH = (h) => { const m = Math.round(h * 60); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const pct = (v) => (v * 100).toFixed(1) + "%";
+const canvas = $("v3-canvas"), stage = $("v3-stage");
+const REAL = 0;
+let aiIdx = S.plans.findIndex((p) => /4차 AI 균형/.test(p.name));
+if (aiIdx < 0) aiIdx = S.plans.length - 1;
+
+const v = await RealView.create({ THREE, OrbitControls, GLTFLoader, MeshoptDecoder, Sky },
+  { canvas, stage, S, glb: RealView.b64ToBuffer(window.SCENE_GLB), onPick: (k) => setCam("w" + k) });
+
+const MARK = "①②③";
+function hudCam() {
+  const m = v.camMode;
+  if (m === "air") return "조감 · 끌어서 돌리기, 휠로 확대";
+  if (m === "sky") return "남쪽 600m, 높이 45m에서 본 스카이라인";
+  const u = v.plan.units[+m.slice(1)];
+  return `창 ${MARK[+m.slice(1)]} ${u.building}동 ${u.floor}층 (${u.role}) · 끌어서 둘러보기` + (v.shot ? " · 렌더 시점" : "");
+}
+function setSun(i) {
+  v.setSun(i);
+  const s = S.sun[i];
+  $("v3-out").textContent = fmtH(s.h);
+  $("v3-slider").value = i;
+  $("v3-slider").setAttribute("aria-valuetext", `진태양시 ${fmtH(s.h)}, 태양 고도 ${s.alt.toFixed(1)}도`);
+  $("v3-hud-time").textContent = `동지 진태양시 ${fmtH(s.h)} · 태양 고도 ${s.alt.toFixed(1)}°`;
+  unitCard();
+}
+function setCam(mode) {
+  v.setCam(mode);
+  document.querySelectorAll("#v3-cams button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cam === mode ? "true" : "false"));
+  $("v3-hud-cam").textContent = hudCam();
+  unitCard();
+}
+function setShot(sh) {
+  v.setShot(sh);
+  setSun(sh.sun_i);
+  document.querySelectorAll("#v3-cams button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.cam === "w" + sh.unit ? "true" : "false"));
+  $("v3-hud-cam").textContent = hudCam();
+  unitCard();
+}
+// 렌더 시각: 그 창의 렌더 두 장과 같은 시각·방향 (실제 vs 4차 균형안의 M3 판정이 갈리는 시각)
+const shotsOf = (k) => { const seen = {}; return (S.shots || []).filter((sh) => sh.unit === k && !seen[sh.h] && (seen[sh.h] = 1)); };
+function unitCard() {
+  const box = $("v3-unit");
+  const m = v.camMode;
+  if (!v.plan || m.charAt(0) !== "w") { box.hidden = true; return; }
+  const k = +m.slice(1), u = v.plan.units[k], t = v.tIdx, lit = u.lit[t] === "1", vw = u.view;
+  box.hidden = false;
+  const sh = shotsOf(k).map((x) => `<button type="button" class="btn" data-shot="${x.id}" aria-pressed="${v.shot && v.shot.h === x.h ? "true" : "false"}">${fmtH(x.h)}</button>`).join("");
+  box.innerHTML = `<b>창 ${MARK[k]} · ${u.building}동 ${u.floor}층</b> (${u.role})<br>` +
+    `<span class="${lit ? "ok" : "no"}">${fmtH(S.sun[t].h)} ${lit ? "해 듦" : "해 안 듦"}</span> · 동지 ${u.total.toFixed(1)}시간 · ` +
+    `<span class="${u.ok ? "ok" : "no"}">일조 ${u.ok ? "확보" : "미확보"}</span> · 조망 ${vw && vw.ok ? "있음" : "없음"}` +
+    (sh ? `<div class="shots"><span>렌더 시각</span>${sh}</div>` : "");
+}
+$("v3-unit").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-shot]");
+  if (b) setShot(S.shots.find((x) => x.id === b.dataset.shot));
+});
+
+const real = S.plans[REAL];
+const hmax = (p) => Math.max(...p.buildings.map((b) => b.h));
+const rows = [
+  ["일조", (p) => p.objectives[1], pct, true],
+  ["조망", (p) => p.objectives[2], pct, true],
+  ["바람길", (p) => p.objectives[3], pct, true],
+  ["동선(광장)", (p) => p.objectives[4], pct, true],
+  ["최고 높이", hmax, (x) => x.toFixed(0) + "m", false],
+];
+function table() {
+  const p = S.plans[aiIdx];
+  $("v3-colname").textContent = p.name.replace(/^([234]차) AI /, "$1 ").replace(/ #\d+$/, "");
+  $("v3-tbl").querySelector("tbody").innerHTML = rows.map(([nm, f, fm, isPct]) => {
+    const a = f(real), b = f(p), d = isPct ? (b - a) * 100 : b - a;
+    const ds = isPct ? (d > 0 ? "+" : "") + d.toFixed(1) : (d > 0 ? "+" : "") + (nm === "최고 높이" ? d.toFixed(0) + "m" : d);
+    const cls = isPct ? (d > 0.05 ? "up" : d < -0.05 ? "dn" : "") : "";
+    return `<tr><td>${nm}</td><td>${fm(a)}</td><td>${fm(b)}</td><td class="d ${cls}">${ds}</td></tr>`;
+  }).join("");
+}
+const pickEl = $("v3-pick");
+S.plans.forEach((p, i) => { if (i !== REAL) pickEl.insertAdjacentHTML("beforeend", `<option value="${i}">${p.name}</option>`); });
+pickEl.value = String(aiIdx);
+function pick(i) {
+  v.setPlan(i);
+  $("v3-real").setAttribute("aria-pressed", i === REAL ? "true" : "false");
+  $("v3-ai").setAttribute("aria-pressed", i === REAL ? "false" : "true");
+  $("v3-hud-plan").textContent = `${v.plan.name} · 일조 ${pct(v.plan.objectives[1])} · ${v.plan.households}세대`;
+  $("v3-hud-cam").textContent = hudCam();
+  unitCard();
+}
+$("v3-real").addEventListener("click", () => pick(REAL));
+$("v3-ai").addEventListener("click", () => pick(aiIdx));
+pickEl.addEventListener("change", () => { aiIdx = +pickEl.value; table(); pick(aiIdx); });
+$("v3-cams").addEventListener("click", (e) => { const b = e.target.closest("button[data-cam]"); if (b) setCam(b.dataset.cam); });
+$("v3-slider").max = S.sun.length - 1;
+$("v3-slider").addEventListener("input", (e) => setSun(+e.target.value));
+let timer = null;
+$("v3-play").addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (timer) { clearInterval(timer); timer = null; b.setAttribute("aria-pressed", "false"); b.textContent = "재생"; return; }
+  b.setAttribute("aria-pressed", "true"); b.textContent = "멈춤";
+  timer = setInterval(() => setSun((v.tIdx + 1) % S.sun.length), 300);
+});
+// 3D 키: 캔버스에 포커스가 있을 때만 ←/→ 회전, ↑/↓ 확대. 슬라이드 넘김은 막힘(Esc로 해제).
+canvas.addEventListener("keydown", (e) => {
+  const cam = v.camera, ctl = v.controls, step = 0.08;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    e.preventDefault();
+    const a = e.key === "ArrowLeft" ? step : -step, off = cam.position.clone().sub(ctl.target);
+    off.applyAxisAngle(new THREE.Vector3(0, 1, 0), a); cam.position.copy(ctl.target).add(off); ctl.update();
+  } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && ctl.enableZoom) {
+    e.preventDefault();
+    const off = cam.position.clone().sub(ctl.target).multiplyScalar(e.key === "ArrowUp" ? 0.9 : 1.1);
+    cam.position.copy(ctl.target).add(off); ctl.update();
+  }
+});
+canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
+const v3 = $("v3"), keysHint = $("v3-keys");
+v3.addEventListener("focusin", () => { stage.classList.toggle("focused", document.activeElement === canvas); keysHint.textContent = "3D 조작 중 · ←/→ 회전, ↑/↓ 확대 · Esc로 복귀"; });
+v3.addEventListener("focusout", () => { setTimeout(() => { if (!v3.contains(document.activeElement)) { stage.classList.remove("focused"); keysHint.textContent = "모형을 누르면 3D 조작 · 넘김은 아래 단추"; } else stage.classList.toggle("focused", document.activeElement === canvas); }, 0); });
+
+new ResizeObserver(() => v.resize(window.DECK_SCALE || 1)).observe(stage);
+window.addEventListener("deckscale", () => v.resize(window.DECK_SCALE || 1));
+window.addEventListener("slidechange", () => { if (timer) $("v3-play").click(); v.resize(window.DECK_SCALE || 1); });
+window.__v3 = { v, pick, setCam, setSun, setShot };
+
+table();
+pick(aiIdx);
+setCam("air");
+setSun(24);
+v.resize(window.DECK_SCALE || 1);
+$("v3-load").hidden = true;
+window.__v3ready = true;
+</script>
+</body>
+</html>
