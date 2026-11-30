@@ -420,6 +420,14 @@ svg .m6-exit { fill: var(--sun); stroke: var(--sheet); stroke-width: 1.5; }
 .st-card .vf { font: 500 12px/1.5 var(--mono); color: var(--hy); }
 @media (max-width: 900px) { .st-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .st-cards { grid-template-columns: minmax(0, 1fr); } }
+.st-pngs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin: 10px 0 14px; }
+.st-pngs figure { margin: 0; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.st-pngs img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.st-pngs figcaption { font-size: 13px; line-height: 1.55; color: var(--muted); }
+.st-pngs figcaption b { display: block; color: var(--ink); font-size: 14px; }
+.st-pngs figure.fail figcaption b::after { content: " · 부적합"; color: var(--muted); font-weight: 400; }
+.st-cmp td small { color: var(--muted); font-size: 12px; margin-left: 2px; }
+.st-hint { font-size: 14px; color: var(--muted); }
 .st-plans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; align-items: start; }
 .st-plans .fig svg { min-width: 0; }
 .st-plans .fig h4 { margin: 0 0 6px; font-size: 14px; }
@@ -502,6 +510,49 @@ svg .cm-gnd { stroke: var(--ink); stroke-width: 2.5; }
 svg .cm-bld { fill: var(--ink); }
 svg .cm-dim { stroke: var(--muted); stroke-width: 1; }
 svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
+
+/* 3D 비교 (#view3d) */
+.v3-plans { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v3-plans .g { font: 500 11.5px/1.4 var(--mono); letter-spacing: .05em; color: var(--muted); margin: 0 2px 0 8px; }
+.v3-plans .g:first-child { margin-left: 0; }
+.v3-plans button, .v3-cams button, #v3-play { font: 600 13.5px/1.3 var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); padding: 7px 12px; cursor: pointer; }
+.v3-plans button[aria-pressed="true"], .v3-cams button[aria-pressed="true"], #v3-play[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--sun); }
+.v3-plans button:focus-visible, .v3-cams button:focus-visible, #v3-play:focus-visible, #v3-slider:focus-visible, .v3-tbl tr:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+.v3-stage { position: relative; background: var(--sheet); border: 1px solid var(--ink); height: min(64vh, 560px); min-height: 320px; overflow: hidden; touch-action: none; }
+.v3-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.v3-stage canvas:active { cursor: grabbing; }
+.v3-hud { position: absolute; left: 10px; top: 10px; display: grid; gap: 2px; padding: 6px 10px; background: color-mix(in oklab, var(--sheet) 86%, transparent); border: 1px solid var(--rule); font-size: 13px; line-height: 1.45; pointer-events: none; max-width: calc(100% - 20px); }
+.v3-hud b { font-size: 14px; }
+.v3-hud span { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.v3-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; background: var(--sheet); }
+.v3-ctrl { display: grid; gap: 10px; }
+.v3-time { display: grid; grid-template-columns: auto auto minmax(0, 1fr) 52px; gap: 10px; align-items: center; }
+.v3-time label { font: 500 12.5px/1.4 var(--mono); color: var(--muted); white-space: nowrap; }
+.v3-time input { width: 100%; accent-color: var(--sun); }
+.v3-time output { font: 700 15px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.v3-cams { display: flex; flex-wrap: wrap; gap: 6px; }
+.v3-unit { border: 1px solid var(--rule); border-left: 3px solid var(--sun); background: var(--sheet); padding: 12px 16px; display: grid; gap: 4px; font-size: 14.5px; }
+.v3-unit .h { font-weight: 700; font-size: 15px; }
+.v3-unit .row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.v3-unit .row span { white-space: nowrap; }
+.v3-unit .now { font-weight: 700; }
+.v3-unit .ok { color: var(--hy); } .v3-unit .no { color: var(--sun); }
+.v3-unit .why { font-size: 13px; color: var(--muted); }
+.v3-tbl { min-width: 680px; }
+.v3-tbl td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v3-tbl td:first-child { white-space: normal; font-weight: 700; }
+.v3-tbl tbody tr { cursor: pointer; }
+.v3-tbl tbody tr:hover td { background: var(--paper); }
+.v3-tbl tbody tr[aria-selected="true"] td { background: var(--sun-bg); }
+.v3-tbl td.best { font-weight: 700; }
+.v3-tbl td.grp { font: 500 11.5px/1.4 var(--mono); letter-spacing: .05em; color: var(--muted); background: var(--paper); cursor: default; }
+.v3-sw { display: inline-block; width: 12px; height: 12px; margin: 0 6px 0 10px; vertical-align: -1px; }
+.v3-sw:first-child { margin-left: 0; }
+@media (max-width: 560px) {
+  .v3-time { grid-template-columns: auto minmax(0, 1fr) 48px; }
+  .v3-time label { display: none; }
+  .v3-stage { height: 58vh; }
+}
 </style>
 </head>
 <body>
@@ -523,6 +574,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
   <a href="#roadmap" data-page="roadmap"><span>발전 계획</span></a>
   <span class="ng">발표</span>
   <a href="#story" data-page="story"><span>발표 요약</span></a>
+  <a href="#view3d" data-page="view3d"><span>3D 비교</span></a>
   <a href="#talk" data-page="talk"><span>발표 가이드</span></a>
 </nav>
 <main>
@@ -810,7 +862,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
       <div><h3>표현 방식</h3><p>흰 매스 모델에 부드러운 그림자와 분석 색칠을 얹습니다. 층 구분선, 창 띠, 발코니 띠는 층수와 세대 위치로 자동 생성해 아파트로 읽히게 합니다.</p></div>
       <div><h3>세대별 일조 카드</h3><p>창문에서 올려다본 하늘 반구에 동지 태양 궤적과 앞 동이 가리는 부분을 겹친 그림입니다. 보고서와 발표 자료에 씁니다.</p></div>
       <div><h3>수치와 화면의 관계</h3><p>일조 시간 같은 숫자는 Radiance로 검증한 M3 값을 그대로 씁니다. 화면의 실시간 그림자는 이해를 돕는 표시용입니다.</p></div>
-      <div><h3>범위 밖</h3><p>실사 투시도는 만들지 않습니다. 입면 디테일과 조경 모델이 필요하기 때문입니다. 필요하면 OBJ·glTF 파일로 내보내 다른 렌더링 툴에서 씁니다.</p></div>
+      <div><h3>실사 표현 (11.26 결정, 발전 계획 첫 작업)</h3><p>대표 세대 창가에서 본 창밖을 실사로 만듭니다. 앞 동 입면(창·발코니·외벽 재질), 하늘과 동지 햇빛, 한강 수면, 공원과 나무가 대상입니다. 실내, 영상 렌더, 먼 주변 건물의 실사화는 하지 않습니다. 계획은 발전 계획 탭에 있습니다.</p></div>
     </div>
   </section>
   <section>
@@ -1013,7 +1065,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
   <header style="display:grid; gap:18px;">
     <div class="eyebrow">진행 상황 · 2026.11.25 기준</div>
     <h1>평가 엔진 여섯 모듈을 마치고, AI·유전 알고리즘 시범 대결을 시작했습니다</h1>
-    <p class="lead">M1 법규~M6 동선까지 평가 엔진을 모두 만들고 실제 단지 래미안 라클래시로 검증했습니다(일조는 Radiance, 바람길은 CFD 12케이스와 대조). 같은 대지에서 시범 대결을 돌린 결과, 평가 200회 안에 랜덤 탐색과 NSGA-II는 법규를 모두 지키는 안을 하나도 찾지 못했고, AI-추론은 21회째에 첫 안을 찾아 200회 동안 161개를 찾았습니다. 테스트는 109개입니다.</p>
+    <p class="lead">M1 법규~M6 동선까지 평가 엔진을 모두 만들고 실제 단지 래미안 라클래시로 검증했습니다(일조는 Radiance, 바람길은 CFD 12케이스와 대조). 같은 대지에서 시범 대결을 돌린 결과, 평가 200회 안에 랜덤 탐색과 NSGA-II는 법규를 모두 지키는 안을 하나도 찾지 못했고, AI-추론은 21회째에 첫 안을 찾아 200회 동안 161개를, 자기 계산 코드를 쓴 AI-도구는 14회째부터 179개를 찾았습니다. 테스트는 109개입니다.</p>
   </header>
   <section>
     <div class="eyebrow">전체 진행</div>
@@ -1076,9 +1128,15 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
         <dt class="hit">11.24</dt><dd class="hit">M5 CFD 대조: WSL2 + OpenFOAM 14로 배치안 4개 × 바람 3방향 = 12케이스. 투과율은 저층 통과 흐름과 순위 상관 0.96으로 맞지만 보행 높이 풍속은 못 맞힘 → 보행 강풍·쾌적 지표를 M5 발전 계획에 추가</dd>
         <dt class="hit">11.24</dt><dd class="hit">M6 동선: 단지배치도의 출입구 4곳, OpenStreetMap 보행망(역·초등학교), 단지 안 1m 격자 최단 경로. 청담역 세대 평균 144m, 언북초 461m·삼릉초 659m(배정 학교 확인 필요). 광장 계산의 모서리 처리 결함을 고쳐 9,981 → 5,760m², 광장 폭 30m 확정. 테스트 103개</dd>
         <dt class="hit">11.24</dt><dd class="hit">대결 틀: 모든 조건이 같은 평가·기하 수리·기록을 거치는 실험 코드(experiment/), NSGA-II(pymoo), AI 조건 코드. 시범: 랜덤·NSGA-II 각 200회 × 시드 3개, 적합안 0. NSGA-II 2,000회 참고 실행도 0(이 대지는 적합 영역이 매우 좁음)</dd>
-        <dt class="hit">11.25</dt><dd class="hit">AI 조건: 실제 배치·GA 결과를 모르는 격리된 Claude Code 창(Opus 5.5) 2개. AI-추론(코드 금지)은 200회 중 적합안 161개, 첫 적합 21회째, 하이퍼볼륨 0.21. AI-도구(자기 계산 코드 허용)는 진행 중(90회, 적합 71개). 대화 기록 점검 통과. 두 창 모두 대지 경계에 맞춘 약 23° 회전 격자를 스스로 찾음(실제 라클래시 22.9°)</dd>
+        <dt class="hit">11.25</dt><dd class="hit">AI 조건: 실제 배치·GA 결과를 모르는 격리된 Claude Code 창(Opus 5.5) 2개. AI-추론(코드 금지)은 200회 중 적합안 161개, 첫 적합 21회째, 하이퍼볼륨 0.21. AI-도구(자기 계산 코드 허용)는 200회 중 적합안 179개, 첫 적합 14회째, 하이퍼볼륨 0.216. 대화 기록 점검 통과. 두 창 모두 대지 경계에 맞춘 약 23° 회전 격자를 스스로 찾음(실제 라클래시 22.9°)</dd>
         <dt class="hit">11.25</dt><dd class="hit">실제 배치 기준값 바로잡음: 판상형 비율 연구 70%안을 실제로 잘못 쓰고 있었음 → 실제 7개 동 타입·층수로 다시 평가(사업성 99.98%, 일조 66.7%, 679세대). 테스트 109개</dd>
         <dt class="hit">11.25</dt><dd class="hit">발표 요약 페이지(전 과정·결과 그래프·설계 일지), 발전 계획 페이지(초기 엔진 한계 14항목, 단계 1~7: 마지막 단계는 동 배치 뒤 조경·단지 출입구 최적화, 추가 제안 A1·A2·A5·A6·B4·B7, 목표 고정 모드 C1)</dd>
+        <dt class="hit">11.25</dt><dd class="hit">AI-도구 200회 끝: 적합안 179개, 하이퍼볼륨 0.216. 12회차까지는 직접 판단, 13회차부터 스스로 만든 추정 모형과 변이 탐색 스크립트로 후보를 고르고 17회차부터는 그 스크립트를 자동 반복. 자동 구간 120회에서 하이퍼볼륨은 0.205 → 0.216에 그침(같은 구간 AI-추론 0.140 → 0.211). 실행이 겹쳐 같은 안 10개를 중복 평가. 두 창 대화 기록 최종 점검 통과</dd>
+        <dt class="hit">11.26</dt><dd class="hit">NSGA-II 5,000회 참고 실행(시드 1, 약 33분): 다섯 목표·사업성 99% 고정 두 조건 모두 적합안 0개. 최소 위반량은 다섯 목표 44, 99% 고정 99에서 3,601회 이후 멈춤. 메모리 부족으로 한 번 멈춰 같은 시드로 다시 돌렸고, 앞 4,300여 회가 처음 기록과 같음을 확인</dd>
+        <dt class="hit">11.26</dt><dd class="hit">2차 대결(사업성 99% 고정) AI-추론 200회 끝: 적합안 158개(첫 11회째), 실제 배치를 네 목표 모두에서 이긴 안 132개(첫 21회째), 네 목표 하이퍼볼륨 0.062(실제 0.014). 랜덤·NSGA-II(200회 × 시드 3, 5,000회 1회)는 적합 0. 대화 기록 점검 통과, 보관본 ai_runs/AI_reason_far99_s1</dd>
+        <dt class="hit">11.26</dt><dd class="hit">3차 대결(사업성 99% + 동 형식별 실제 층수 상한) AI-추론 200회 끝: 적합안 137개, 실제 배치를 네 목표 모두에서 이긴 안 0개, 하이퍼볼륨 0.017. 탑상형을 쓰지 못해 조망·바람길이 실제보다 낮음. 랜덤·NSGA-II 적합 0. 3D 비교 탭 추가</dd>
+        <dt class="hit">11.27</dt><dd class="hit">4차 대결(사업성 99.9%, 각 6시간): NSGA-II 57,072회 적합 0. AI-추론은 주간 사용량 상한으로 3.34시간·1,400회에서 끝, 적합안 1,190개, 실제 배치를 네 목표 모두에서 이긴 안 1,169개, 하이퍼볼륨 0.053. 대화 기록 점검 통과, 보관본 ai_runs/AI_reason_far999h6_s1. 대결은 4차로 마치고 발전 단계로</dd>
+        <dt class="hit">11.29</dt><dd class="hit">중간점검 발표본 완성(presentation/중간점검). 발전 계획은 3D 실사 비교(세대 창가 시점, 11.26 결정)부터 진행하기로 함</dd>
       </dl>
     </div>
   </section>
@@ -1086,11 +1144,11 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
     <div class="eyebrow">다음 할 일</div>
     <h2>이 순서로 진행합니다</h2>
     <ol class="todo-list">
-      <li>AI-도구 실행 마무리(200회)와 결과 갱신, 두 AI 창 대화 기록 최종 점검</li>
+            <li>목표 고정 모드(사업성 99%) AI-도구 조건: 격리 폴더 준비 끝, 실행 여부 선택</li>
       <li>A1: AI가 찾은 배치 전략(23° 회전 격자, 열 간격 0.5H, 남저북고)을 배치 문법으로 만들어 NSGA-II 초기안·변이에 넣기</li>
       <li>C1 시제품: 고정할 수치(예: 사업성 ≥ 99.9%, 일조 ≥ 70%)를 조건으로 두고 나머지를 최적화, 불가능하면 경계 보고</li>
       <li>정형·비정형 대지 2곳 만들기, H 조건(AI 40회 → NSGA-II 160회), 조건별 반복 3회(A6 재현성)</li>
-      <li>API로 돌리는 AI 조건(API 키 설정 후), NSGA-II 5,000회·시드 추가 참고 실행</li>
+      <li>API로 돌리는 AI 조건(API 키 설정 후), NSGA-II 시드 추가 참고 실행</li>
       <li>블라인드 평가, 입주자 시점 3D 뷰어, 보고서</li>
       <li>(선택) M2 타당성 보강: 입주자모집공고 분양가, 전체 기간 실거래가로 판상형 우위 재추정</li>
     </ol>
@@ -4838,7 +4896,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <text class="st-t2" x="842.0" y="81" style="font-size:12.5px">조경: 녹지·놀이</text>
 <text class="st-t2" x="842.0" y="100" style="font-size:12.5px">출입구: 보행·차량</text>
 <text class="st-t2" x="842.0" y="119" style="font-size:12.5px">동 배치 뒤 손질</text>
-<text class="st-t2" x="0" y="246">단계 1(초기 엔진 AI 검증 마무리)은 지금 진행 중. 단계 6(검증 확대)은 2~7과 함께 계속.</text>
+<text class="st-t2" x="0" y="246">가장 먼저 3D 실사 비교(최종발표 12.7 전), 이어서 단계 1(초기 엔진 AI 검증 마무리). 단계 6(검증 확대)은 2~7과 함께 계속.</text>
 </svg>
     </div>
   </section>
@@ -4864,7 +4922,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <tr><td><b>M5 바람길</b></td><td>입면 투과율 (형태 지표)</td><td>보행 풍속·강풍은 못 맞힘(CFD 12케이스로 확인), 지형 바람 없음</td><td><span class="rm-tag">단계 2·4</span></td></tr>
 <tr><td><b>M6 동선</b></td><td>1m 격자 최단 거리, 폭 30m 광장</td><td>출입구 고정, 현관·단차·계단·경사 없음, 광장 면적이 폭 기준에 민감</td><td><span class="rm-tag">단계 2·3</span></td></tr>
 <tr><td><b>입주자 만족</b></td><td>모듈별 '해당 세대 비율'만</td><td>세대 하나가 얼마나 만족하는지 합친 점수, 최저 세대(형평)를 못 봄</td><td><span class="rm-tag">단계 4</span></td></tr>
-<tr><td><b>탐색</b></td><td>적합안 평가 1회 약 3초, AI 실행 1회</td><td>수천 회 탐색이 느림. AI는 실행마다 결과가 다름. GA는 이 대지에서 2,000회에도 적합안 0</td><td><span class="rm-tag">단계 1·5</span></td></tr>
+<tr><td><b>탐색</b></td><td>적합안 평가 1회 약 3초, AI 실행 1회</td><td>수천 회 탐색이 느림. AI는 실행마다 결과가 다름. GA는 이 대지에서 사업성 99.9% 고정 시 6시간·57,072회에도 적합안 0(4차 대결)</td><td><span class="rm-tag">단계 1·5</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -4915,13 +4973,27 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
   <section>
     <div class="eyebrow">단계별 계획</div>
     <h2>단계마다 만들 것과 끝났다는 기준</h2>
+    <div class="rm-phase" style="border-top:3px solid var(--c-ai)">
+      <h3><span class="n">먼저</span>3D 실사 비교 — 세대 창가 시점<span class="when">지금 ~ 최종발표(12.7) 전 · 작업 약 2일</span></h3>
+      <div class="goal">"일조 66.7% → 87%" 같은 숫자를 "그 세대에 살면 창밖이 이렇게 보인다"로 체감하게 합니다. 겉모습을 화려하게 하는 것이 아니라, 같은 자리의 세대에서 배치에 따라 일조·조망·앞 동이 어떻게 달라지는지 보여 주는 것이 목적입니다.</div>
+      <ul class="bul">
+        <li>같은 자리 비교: 비슷한 위치·층의 대표 세대 2~3곳(예: 남쪽 저층, 가운데 중층, 북쪽 고층)의 창가 시점에서 실제 배치와 AI 안을 번갈아 봄. 배치마다 동 위치가 달라 비슷한 자리로 맞춤</li>
+        <li>시간: 동지 하루, 시간 슬라이더로 해와 햇빛을 움직임</li>
+        <li>사실감: ① 창밖 풍경(앞 동 실사 입면: 창·발코니·외벽 재질, 하늘과 동지 햇빛, 한강 수면, 공원과 나무) ② 단지 동 외관 전체 실사 입면</li>
+        <li>같이 띄울 수치: 그 세대의 평가 엔진 판정(일조 확보·조망 여부). 세대별 값을 못 꺼내면 단지 전체 값</li>
+        <li>참고 사진: 삼성동 래미안 라클래시(14장), 라클라스(33장), 루체하임(40장)에서 창·발코니 비율, 외벽 색과 띠, 크라운, 필로티, 유리 반사를 읽어 옮김. 질감은 코드로 그리는 것이 기본</li>
+        <li>안: 2차 대결 4개 안부터, 이어서 3·4차 안. 아티팩트 3D 비교 탭과 발표본에 같이 반영</li>
+        <li>하지 않음: 먼 주변 건물 실사화(매스나 간단한 창 질감만), 실내 인테리어, 영상·고해상도 렌더 출력, three.js로 일조 재계산(그림자는 보여 주기용, 판정은 엔진 값)</li>
+      </ul>
+      <div class="done"><b>끝났다는 기준</b> 대표 세대 2~3곳에서 안을 바꾸면 창밖의 앞 동·해·한강·공원이 달라지는 것이 사실적으로 보임</div>
+    </div>
     <div class="rm-phase">
       <h3><span class="n">단계 1</span>초기 엔진 AI 검증 마무리<span class="when">캡스톤 남은 기간 (~12월 중순)</span></h3>
       <div class="goal">지금 엔진으로 연구 질문 RQ1~RQ5에 답합니다.</div>
       <ul class="bul">
         <li>대지 3곳(라클래시 + 정형 + 비정형)에서 랜덤·NSGA-II·AI-추론·AI-도구·H 조건</li>
         <li>API로 돌리는 AI 조건(설정 고정, 재현성), 반복 3회</li>
-        <li>NSGA-II 5,000회 참고 실행으로 공정성 보강</li>
+        <li>NSGA-II 시드 추가 참고 실행으로 공정성 보강 (5,000회 1회는 끝: 적합 0)</li>
         <li>설계자 블라인드 평가, 3D 뷰어, 보고서</li>
       </ul>
       <div class="done"><b>끝났다는 기준</b> 조건별 수렴 그래프·하이퍼볼륨 표·예측 적중률·블라인드 평가가 대지 3곳에서 나옴</div>
@@ -5393,7 +5465,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <rect class="st-box-ai" x="805.0" y="10" width="174" height="148" rx="4"/><text class="st-num" x="818.0" y="40">5</text><text class="st-t1" x="836.0" y="40">시범 대결</text>
 <text class="st-t2" x="818.0" y="78">랜덤·NSGA-II 각 3회</text>
 <text class="st-t2" x="818.0" y="102">AI-추론 200회</text>
-<text class="st-t2" x="818.0" y="126">AI-도구 진행 중</text>
+<text class="st-t2" x="818.0" y="126">AI-도구 200회</text>
 </svg>
     </div>
   </section>
@@ -5433,8 +5505,8 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
     <ul class="dl">
       <li><b>같은 예산</b><span>조건마다 평가 200회. 법규를 어긴 안도 1회로 셉니다.</span></li>
       <li><b>같은 수리</b><span>대지 밖으로 나가거나 겹친 동만 기하적으로 바로잡습니다. 법규(거리·사선)는 고치지 않습니다. 처음 수리가 적법한 실제 배치까지 옮기는 결함을 테스트로 찾아 고쳤습니다.</span></li>
-      <li><b>AI 격리</b><span>AI는 실제 배치·GA 결과를 모르는 새 Claude Code 창(Claude Opus 5.5)에서, 대지·규칙·동 카탈로그만 적힌 설명서를 받고 시작합니다. 끝난 뒤 대화 기록을 열어 폴더 밖 파일을 보지 않았는지 점검했습니다(통과).</span></li>
-      <li><b>AI 두 조건</b><span>AI-추론은 계산 코드 금지(점검 결과 파이썬·계산 명령 0회, 통과). AI-도구는 자기 계산 코드를 허용해 예산 밖 사전 계산이 생기므로 따로 보고합니다.</span></li>
+      <li><b>AI 격리</b><span>AI는 실제 배치·GA 결과를 모르는 새 Claude Code 창(Claude Opus 5.5)에서, 대지·규칙·동 카탈로그만 적힌 설명서를 받고 시작합니다. 끝난 뒤 대화 기록을 열어 폴더 밖 파일을 보지 않았는지 점검했습니다(통과. AI-도구 창은 시작할 때 상위 폴더 목록을 한 번 봤지만, 그때는 다른 실행 폴더가 없었습니다).</span></li>
+      <li><b>AI 두 조건</b><span>AI-추론은 계산 코드 금지(점검 결과 파이썬·계산 명령 0회, 통과). AI-도구는 자기 계산 코드를 허용해 예산 밖 사전 계산이 생기므로 랜덤·NSGA-II와 직접 비교하지 않고 따로 보고합니다.</span></li>
     </ul>
   </section>
 
@@ -5663,9 +5735,8 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <circle class="st-hit" cx="570.2" cy="286.0" r="7" data-tip="AI-추론 · 평가 189회: 0"><title>AI-추론 · 평가 189회: 0</title></circle>
 <circle class="st-hit" cx="581.0" cy="286.0" r="7" data-tip="AI-추론 · 평가 193회: 0"><title>AI-추론 · 평가 193회: 0</title></circle>
 <circle class="st-hit" cx="591.9" cy="286.0" r="7" data-tip="AI-추론 · 평가 197회: 0"><title>AI-추론 · 평가 197회: 0</title></circle>
-<polyline class="st-line st-ai2" points="60.7,240.3 63.4,240.3 66.1,240.3 68.8,240.3 71.5,258.1 74.3,277.2 77.0,277.2 79.7,277.2 82.4,277.2 85.1,277.2 87.8,286.0 90.5,286.0 93.2,286.0 95.9,286.0 98.7,286.0 101.4,286.0 104.1,286.0 106.8,286.0 109.5,286.0 112.2,286.0 114.9,286.0 117.6,286.0 120.3,286.0 123.0,286.0 125.8,286.0 128.5,286.0 131.2,286.0 133.9,286.0 136.6,286.0 139.3,286.0 142.0,286.0 144.7,286.0 147.4,286.0 150.1,286.0 152.8,286.0 155.6,286.0 158.3,286.0 161.0,286.0 163.7,286.0 166.4,286.0 169.1,286.0 171.8,286.0 174.5,286.0 177.2,286.0 179.9,286.0 182.7,286.0 185.4,286.0 188.1,286.0 190.8,286.0 193.5,286.0 196.2,286.0 198.9,286.0 201.6,286.0 204.3,286.0 207.1,286.0 209.8,286.0 212.5,286.0 215.2,286.0 217.9,286.0 220.6,286.0"/>
+<polyline class="st-line st-ai2" points="60.7,240.3 63.4,240.3 66.1,240.3 68.8,240.3 71.5,258.1 74.3,277.2 77.0,277.2 79.7,277.2 82.4,277.2 85.1,277.2 87.8,286.0 90.5,286.0 93.2,286.0 95.9,286.0 98.7,286.0 101.4,286.0 104.1,286.0 106.8,286.0 109.5,286.0 112.2,286.0 114.9,286.0 117.6,286.0 120.3,286.0 123.0,286.0 125.8,286.0 128.5,286.0 131.2,286.0 133.9,286.0 136.6,286.0 139.3,286.0 142.0,286.0 144.7,286.0 147.4,286.0 150.1,286.0 152.8,286.0 155.6,286.0 158.3,286.0 161.0,286.0 163.7,286.0 166.4,286.0 169.1,286.0 171.8,286.0 174.5,286.0 177.2,286.0 179.9,286.0 182.7,286.0 185.4,286.0 188.1,286.0 190.8,286.0 193.5,286.0 196.2,286.0 198.9,286.0 201.6,286.0 204.3,286.0 207.1,286.0 209.8,286.0 212.5,286.0 215.2,286.0 217.9,286.0 220.6,286.0 223.3,286.0 226.0,286.0 228.7,286.0 231.4,286.0 234.2,286.0 236.9,286.0 239.6,286.0 242.3,286.0 245.0,286.0 247.7,286.0 250.4,286.0 253.1,286.0 255.8,286.0 258.5,286.0 261.2,286.0 264.0,286.0 266.7,286.0 269.4,286.0 272.1,286.0 274.8,286.0 277.5,286.0 280.2,286.0 282.9,286.0 285.6,286.0 288.4,286.0 291.1,286.0 293.8,286.0 296.5,286.0 299.2,286.0 301.9,286.0 304.6,286.0 307.3,286.0 310.0,286.0 312.7,286.0 315.4,286.0 318.2,286.0 320.9,286.0 323.6,286.0 326.3,286.0 329.0,286.0 331.7,286.0 334.4,286.0 337.1,286.0 339.8,286.0 342.6,286.0 345.3,286.0 348.0,286.0 350.7,286.0 353.4,286.0 356.1,286.0 358.8,286.0 361.5,286.0 364.2,286.0 366.9,286.0 369.6,286.0 372.4,286.0 375.1,286.0 377.8,286.0 380.5,286.0 383.2,286.0 385.9,286.0 388.6,286.0 391.3,286.0 394.0,286.0 396.8,286.0 399.5,286.0 402.2,286.0 404.9,286.0 407.6,286.0 410.3,286.0 413.0,286.0 415.7,286.0 418.4,286.0 421.1,286.0 423.9,286.0 426.6,286.0 429.3,286.0 432.0,286.0 434.7,286.0 437.4,286.0 440.1,286.0 442.8,286.0 445.5,286.0 448.2,286.0 450.9,286.0 453.7,286.0 456.4,286.0 459.1,286.0 461.8,286.0 464.5,286.0 467.2,286.0 469.9,286.0 472.6,286.0 475.3,286.0 478.1,286.0 480.8,286.0 483.5,286.0 486.2,286.0 488.9,286.0 491.6,286.0 494.3,286.0 497.0,286.0 499.7,286.0 502.4,286.0 505.1,286.0 507.9,286.0 510.6,286.0 513.3,286.0 516.0,286.0 518.7,286.0 521.4,286.0 524.1,286.0 526.8,286.0 529.5,286.0 532.2,286.0 535.0,286.0 537.7,286.0 540.4,286.0 543.1,286.0 545.8,286.0 548.5,286.0 551.2,286.0 553.9,286.0 556.6,286.0 559.4,286.0 562.1,286.0 564.8,286.0 567.5,286.0 570.2,286.0 572.9,286.0 575.6,286.0 578.3,286.0 581.0,286.0 583.7,286.0 586.4,286.0 589.2,286.0 591.9,286.0 594.6,286.0 597.3,286.0 600.0,286.0"/>
 <circle class="st-mark st-ai2" cx="95.9" cy="286.0" r="5" data-tip="AI-도구: 첫 적합안 평가 14회"><title>AI-도구: 첫 적합안 평가 14회</title></circle>
-<text class="st-lab" x="226.6" y="277.0">AI-도구 (60회)</text>
 <circle class="st-hit" cx="60.7" cy="240.3" r="7" data-tip="AI-도구 · 평가 1회: 37"><title>AI-도구 · 평가 1회: 37</title></circle>
 <circle class="st-hit" cx="71.5" cy="258.1" r="7" data-tip="AI-도구 · 평가 5회: 23"><title>AI-도구 · 평가 5회: 23</title></circle>
 <circle class="st-hit" cx="82.4" cy="277.2" r="7" data-tip="AI-도구 · 평가 9회: 7"><title>AI-도구 · 평가 9회: 7</title></circle>
@@ -5681,12 +5752,48 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <circle class="st-hit" cx="190.8" cy="286.0" r="7" data-tip="AI-도구 · 평가 49회: 0"><title>AI-도구 · 평가 49회: 0</title></circle>
 <circle class="st-hit" cx="201.6" cy="286.0" r="7" data-tip="AI-도구 · 평가 53회: 0"><title>AI-도구 · 평가 53회: 0</title></circle>
 <circle class="st-hit" cx="212.5" cy="286.0" r="7" data-tip="AI-도구 · 평가 57회: 0"><title>AI-도구 · 평가 57회: 0</title></circle>
+<circle class="st-hit" cx="223.3" cy="286.0" r="7" data-tip="AI-도구 · 평가 61회: 0"><title>AI-도구 · 평가 61회: 0</title></circle>
+<circle class="st-hit" cx="234.2" cy="286.0" r="7" data-tip="AI-도구 · 평가 65회: 0"><title>AI-도구 · 평가 65회: 0</title></circle>
+<circle class="st-hit" cx="245.0" cy="286.0" r="7" data-tip="AI-도구 · 평가 69회: 0"><title>AI-도구 · 평가 69회: 0</title></circle>
+<circle class="st-hit" cx="255.8" cy="286.0" r="7" data-tip="AI-도구 · 평가 73회: 0"><title>AI-도구 · 평가 73회: 0</title></circle>
+<circle class="st-hit" cx="266.7" cy="286.0" r="7" data-tip="AI-도구 · 평가 77회: 0"><title>AI-도구 · 평가 77회: 0</title></circle>
+<circle class="st-hit" cx="277.5" cy="286.0" r="7" data-tip="AI-도구 · 평가 81회: 0"><title>AI-도구 · 평가 81회: 0</title></circle>
+<circle class="st-hit" cx="288.4" cy="286.0" r="7" data-tip="AI-도구 · 평가 85회: 0"><title>AI-도구 · 평가 85회: 0</title></circle>
+<circle class="st-hit" cx="299.2" cy="286.0" r="7" data-tip="AI-도구 · 평가 89회: 0"><title>AI-도구 · 평가 89회: 0</title></circle>
+<circle class="st-hit" cx="310.0" cy="286.0" r="7" data-tip="AI-도구 · 평가 93회: 0"><title>AI-도구 · 평가 93회: 0</title></circle>
+<circle class="st-hit" cx="320.9" cy="286.0" r="7" data-tip="AI-도구 · 평가 97회: 0"><title>AI-도구 · 평가 97회: 0</title></circle>
+<circle class="st-hit" cx="331.7" cy="286.0" r="7" data-tip="AI-도구 · 평가 101회: 0"><title>AI-도구 · 평가 101회: 0</title></circle>
+<circle class="st-hit" cx="342.6" cy="286.0" r="7" data-tip="AI-도구 · 평가 105회: 0"><title>AI-도구 · 평가 105회: 0</title></circle>
+<circle class="st-hit" cx="353.4" cy="286.0" r="7" data-tip="AI-도구 · 평가 109회: 0"><title>AI-도구 · 평가 109회: 0</title></circle>
+<circle class="st-hit" cx="364.2" cy="286.0" r="7" data-tip="AI-도구 · 평가 113회: 0"><title>AI-도구 · 평가 113회: 0</title></circle>
+<circle class="st-hit" cx="375.1" cy="286.0" r="7" data-tip="AI-도구 · 평가 117회: 0"><title>AI-도구 · 평가 117회: 0</title></circle>
+<circle class="st-hit" cx="385.9" cy="286.0" r="7" data-tip="AI-도구 · 평가 121회: 0"><title>AI-도구 · 평가 121회: 0</title></circle>
+<circle class="st-hit" cx="396.8" cy="286.0" r="7" data-tip="AI-도구 · 평가 125회: 0"><title>AI-도구 · 평가 125회: 0</title></circle>
+<circle class="st-hit" cx="407.6" cy="286.0" r="7" data-tip="AI-도구 · 평가 129회: 0"><title>AI-도구 · 평가 129회: 0</title></circle>
+<circle class="st-hit" cx="418.4" cy="286.0" r="7" data-tip="AI-도구 · 평가 133회: 0"><title>AI-도구 · 평가 133회: 0</title></circle>
+<circle class="st-hit" cx="429.3" cy="286.0" r="7" data-tip="AI-도구 · 평가 137회: 0"><title>AI-도구 · 평가 137회: 0</title></circle>
+<circle class="st-hit" cx="440.1" cy="286.0" r="7" data-tip="AI-도구 · 평가 141회: 0"><title>AI-도구 · 평가 141회: 0</title></circle>
+<circle class="st-hit" cx="450.9" cy="286.0" r="7" data-tip="AI-도구 · 평가 145회: 0"><title>AI-도구 · 평가 145회: 0</title></circle>
+<circle class="st-hit" cx="461.8" cy="286.0" r="7" data-tip="AI-도구 · 평가 149회: 0"><title>AI-도구 · 평가 149회: 0</title></circle>
+<circle class="st-hit" cx="472.6" cy="286.0" r="7" data-tip="AI-도구 · 평가 153회: 0"><title>AI-도구 · 평가 153회: 0</title></circle>
+<circle class="st-hit" cx="483.5" cy="286.0" r="7" data-tip="AI-도구 · 평가 157회: 0"><title>AI-도구 · 평가 157회: 0</title></circle>
+<circle class="st-hit" cx="494.3" cy="286.0" r="7" data-tip="AI-도구 · 평가 161회: 0"><title>AI-도구 · 평가 161회: 0</title></circle>
+<circle class="st-hit" cx="505.1" cy="286.0" r="7" data-tip="AI-도구 · 평가 165회: 0"><title>AI-도구 · 평가 165회: 0</title></circle>
+<circle class="st-hit" cx="516.0" cy="286.0" r="7" data-tip="AI-도구 · 평가 169회: 0"><title>AI-도구 · 평가 169회: 0</title></circle>
+<circle class="st-hit" cx="526.8" cy="286.0" r="7" data-tip="AI-도구 · 평가 173회: 0"><title>AI-도구 · 평가 173회: 0</title></circle>
+<circle class="st-hit" cx="537.7" cy="286.0" r="7" data-tip="AI-도구 · 평가 177회: 0"><title>AI-도구 · 평가 177회: 0</title></circle>
+<circle class="st-hit" cx="548.5" cy="286.0" r="7" data-tip="AI-도구 · 평가 181회: 0"><title>AI-도구 · 평가 181회: 0</title></circle>
+<circle class="st-hit" cx="559.4" cy="286.0" r="7" data-tip="AI-도구 · 평가 185회: 0"><title>AI-도구 · 평가 185회: 0</title></circle>
+<circle class="st-hit" cx="570.2" cy="286.0" r="7" data-tip="AI-도구 · 평가 189회: 0"><title>AI-도구 · 평가 189회: 0</title></circle>
+<circle class="st-hit" cx="581.0" cy="286.0" r="7" data-tip="AI-도구 · 평가 193회: 0"><title>AI-도구 · 평가 193회: 0</title></circle>
+<circle class="st-hit" cx="591.9" cy="286.0" r="7" data-tip="AI-도구 · 평가 197회: 0"><title>AI-도구 · 평가 197회: 0</title></circle>
 <text class="st-lab" x="605.3" y="129.9">랜덤</text>
 <text class="st-lab" x="605.3" y="144.9">NSGA-II</text>
-<text class="st-lab" x="608.0" y="290.0">AI-추론</text>
+<text class="st-lab" x="608.0" y="273.0">AI-추론</text>
+<text class="st-lab" x="608.0" y="288.0">AI-도구</text>
 </svg>
     </div>
-    <div class="swatch"><span><i style="background:var(--rnd)"></i>랜덤 (시드 3개)</span><span><i style="background:var(--c-ga)"></i>NSGA-II (시드 3개)</span><span><i style="background:var(--c-ai)"></i>AI-추론</span><span><i style="background:var(--c-ai2)"></i>AI-도구 (점선, 진행 중)</span></div>
+    <div class="swatch"><span><i style="background:var(--rnd)"></i>랜덤 (시드 3개)</span><span><i style="background:var(--c-ga)"></i>NSGA-II (시드 3개)</span><span><i style="background:var(--c-ai)"></i>AI-추론</span><span><i style="background:var(--c-ai2)"></i>AI-도구 (점선)</span></div>
     <p class="caption">세로축은 그때까지 나온 안 중 가장 작은 법규 위반량(부족한 거리 m 등의 합)이고, 0이면 법규를 모두 지킨 안입니다. 랜덤·NSGA-II는 200회 끝에 65~121에서 멈췄고, NSGA-II를 2,000회까지 돌려도 57까지만 내려갔습니다. 이 대지는 용적률 상한까지 채운 30층 안팎 단지라 동 사이 50m 가까운 거리가 한꺼번에 맞아야 해서, 무작위 조합으로는 거의 닿지 않습니다.</p>
   </section>
 
@@ -5722,17 +5829,24 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <circle class="st-hit" cx="491.6" cy="58.8" r="7" data-tip="AI-추론 · 평가 160회: 0.20"><title>AI-추론 · 평가 160회: 0.20</title></circle>
 <circle class="st-hit" cx="545.8" cy="49.8" r="7" data-tip="AI-추론 · 평가 180회: 0.21"><title>AI-추론 · 평가 180회: 0.21</title></circle>
 <circle class="st-hit" cx="600.0" cy="48.1" r="7" data-tip="AI-추론 · 평가 200회: 0.21"><title>AI-추론 · 평가 200회: 0.21</title></circle>
-<polyline class="st-line st-ai2" points="58.0,286.0 71.5,286.0 85.1,286.0 98.7,274.5 112.2,216.6 125.8,210.2 139.3,189.4 152.8,128.6 166.4,101.4 179.9,92.7 193.5,85.0 207.1,71.4 220.6,61.1"/>
-<text class="st-lab" x="226.6" y="52.1">AI-도구 (60회)</text>
+<polyline class="st-line st-ai2" points="58.0,286.0 71.5,286.0 85.1,286.0 98.7,274.5 112.2,216.6 125.8,210.2 139.3,189.4 152.8,128.6 166.4,101.4 179.9,92.7 193.5,85.0 207.1,71.4 220.6,61.1 234.2,58.0 247.7,56.4 261.2,55.6 274.8,55.0 288.4,54.2 301.9,52.6 315.4,52.1 329.0,50.6 342.6,50.6 356.1,50.3 369.6,49.4 383.2,48.8 396.8,48.6 410.3,48.3 423.9,48.3 437.4,47.8 450.9,47.7 464.5,47.0 478.1,46.8 491.6,45.8 505.1,45.0 518.7,44.3 532.2,43.6 545.8,43.4 559.4,43.3 572.9,43.1 586.4,42.7 600.0,42.5"/>
 <circle class="st-hit" cx="58.0" cy="286.0" r="7" data-tip="AI-도구 · 평가 0회: 0.00"><title>AI-도구 · 평가 0회: 0.00</title></circle>
 <circle class="st-hit" cx="112.2" cy="216.6" r="7" data-tip="AI-도구 · 평가 20회: 0.06"><title>AI-도구 · 평가 20회: 0.06</title></circle>
 <circle class="st-hit" cx="166.4" cy="101.4" r="7" data-tip="AI-도구 · 평가 40회: 0.16"><title>AI-도구 · 평가 40회: 0.16</title></circle>
 <circle class="st-hit" cx="220.6" cy="61.1" r="7" data-tip="AI-도구 · 평가 60회: 0.20"><title>AI-도구 · 평가 60회: 0.20</title></circle>
-<text class="st-lab" x="608.0" y="52.1">AI-추론</text>
-<text class="st-lab" x="608.0" y="290.0">랜덤·NSGA-II 0</text>
+<circle class="st-hit" cx="274.8" cy="55.0" r="7" data-tip="AI-도구 · 평가 80회: 0.21"><title>AI-도구 · 평가 80회: 0.21</title></circle>
+<circle class="st-hit" cx="329.0" cy="50.6" r="7" data-tip="AI-도구 · 평가 100회: 0.21"><title>AI-도구 · 평가 100회: 0.21</title></circle>
+<circle class="st-hit" cx="383.2" cy="48.8" r="7" data-tip="AI-도구 · 평가 120회: 0.21"><title>AI-도구 · 평가 120회: 0.21</title></circle>
+<circle class="st-hit" cx="437.4" cy="47.8" r="7" data-tip="AI-도구 · 평가 140회: 0.21"><title>AI-도구 · 평가 140회: 0.21</title></circle>
+<circle class="st-hit" cx="491.6" cy="45.8" r="7" data-tip="AI-도구 · 평가 160회: 0.21"><title>AI-도구 · 평가 160회: 0.21</title></circle>
+<circle class="st-hit" cx="545.8" cy="43.4" r="7" data-tip="AI-도구 · 평가 180회: 0.22"><title>AI-도구 · 평가 180회: 0.22</title></circle>
+<circle class="st-hit" cx="600.0" cy="42.5" r="7" data-tip="AI-도구 · 평가 200회: 0.22"><title>AI-도구 · 평가 200회: 0.22</title></circle>
+<text class="st-lab" x="608.0" y="46.5">AI-도구</text>
+<text class="st-lab" x="608.0" y="61.5">AI-추론</text>
+<text class="st-lab" x="608.0" y="288.0">랜덤·NSGA-II 0</text>
 </svg>
     </div>
-    <p class="caption">하이퍼볼륨: 다섯 목표(0~1)를 축으로 한 공간에서, 찾은 적합안들이 덮는 부피입니다. 여러 방향으로 좋은 안을 많이 찾을수록 커집니다. AI-추론은 평가 50회에 0.10, 200회에 0.21. AI-도구는 50회에 이미 0.18로 더 빠르지만, 예산 밖 사전 계산 덕분일 수 있어 직접 비교하지 않습니다. 실제 배치는 안이 하나라 0.014입니다.</p>
+    <p class="caption">하이퍼볼륨: 다섯 목표(0~1)를 축으로 한 공간에서, 찾은 적합안들이 덮는 부피입니다. 여러 방향으로 좋은 안을 많이 찾을수록 커집니다. AI-추론은 평가 50회에 0.10, 200회에 0.21. AI-도구는 50회에 이미 0.18로 더 빨랐고 200회에 0.216로 끝났지만, 80회 뒤로는 0.205 → 0.216로 거의 늘지 않았습니다(아래 “AI-도구는 무엇을 했나”). 예산 밖 사전 계산이 있어 직접 비교하지 않습니다. 실제 배치는 안이 하나라 0.014입니다.</p>
   </section>
 
   <section>
@@ -5789,7 +5903,7 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
       <div class="fig tipbox"><h4>다섯 목표 (%)</h4>
 <svg viewBox="0 0 330 250" role="img" aria-label="실제 배치와 AI-추론 #151의 다섯 목표 비교">
 <text class="st-tick" x="44" y="35.4" text-anchor="end">사업성</text>
-<rect class="st-bar-real" x="52" y="14.0" width="244.0" height="15.4" rx="2" data-tip="실제 배치 · 사업성 100.0%"><title>실제 배치 · 사업성 100.0%</title></rect><text class="st-val" x="301.0" y="27.4">100</text>
+<rect class="st-bar-real" x="52" y="14.0" width="244.0" height="15.4" rx="2" data-tip="실제 배치 · 사업성 99.98%"><title>실제 배치 · 사업성 99.98%</title></rect><text class="st-val" x="301.0" y="27.4">100</text>
 <rect class="st-bar-ai" x="52" y="31.4" width="233.9" height="15.4" rx="2" data-tip="AI-추론 #151 · 사업성 95.9%"><title>AI-추론 #151 · 사업성 95.9%</title></rect><text class="st-val" x="290.9" y="44.8">96</text>
 <text class="st-tick" x="44" y="82.2" text-anchor="end">일조</text>
 <rect class="st-bar-real" x="52" y="60.8" width="162.8" height="15.4" rx="2" data-tip="실제 배치 · 일조 66.7%"><title>실제 배치 · 일조 66.7%</title></rect><text class="st-val" x="219.8" y="74.2">67</text>
@@ -5828,15 +5942,309 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
 <div><span class="k">평가 101~150회</span><span class="v">49/50 맞음</span><span class="bar"><i style="width:98%"></i></span></div>
 <div><span class="k">평가 151~200회</span><span class="v">49/50 맞음</span><span class="bar"><i style="width:98%"></i></span></div>
     </div>
+    <h3>AI-도구는 무엇을 했나 · 스스로 최적화기를 만들었습니다</h3>
+    <p>계산 코드를 허용받은 AI-도구 창은 판단만 하지 않고, 평가 결과를 흉내 내는 자기 추정 모형(광장·바람길·조망·일조)과 변이 탐색 스크립트를 직접 짜서 후보를 골랐습니다. 200회 중 적합안 179개, 첫 적합안은 평가 14회째였습니다.</p>
+    <ol class="st-tl">
+      <li><b>1~12회차</b><span><span>평가 60회. AI-추론과 같이 위반 메시지를 읽으며 직접 판단. 23° 회전 격자를 찾고 평가 14회째에 첫 적합안.</span></span></li>
+      <li><b>13~16회차</b><span><span>자기 추정 모형(바람길 오차 0.010, 조망 0.014)으로 후보 수백 개를 돌려 보고, 하이퍼볼륨을 가장 늘릴 5안을 골라 평가. 판단 글은 직접 씀.</span></span></li>
+      <li><b>17~40회차</b><span><span>평가 120회. 자기가 만든 스크립트가 고르기 → 평가 → 일지 쓰기를 반복(판단 글도 자동). 실행이 겹쳐 같은 안 10개를 두 번 평가해 예산을 낭비.</span></span></li>
+    </ol>
+    <div class="note"><span><b>해석</b> 자동 구간 120회의 적합안은 118개로 안정적이었지만, 하이퍼볼륨은 0.205 → 0.216(+0.011)에 그쳤습니다. 같은 구간에 AI-추론은 0.140 → 0.211(+0.071)을 올렸습니다. 추정 모형이 아는 범위 안에서만 변이가 일어나 새 형태를 찾지 못한 것으로 보입니다. AI가 스스로 만든 탐색기는 빨리 좋은 영역에 들어가지만 일찍 포화했고, 판단하며 계속 새 안을 시도한 쪽은 끝까지 늘었습니다.</span></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">결론 · 1차 대결 (라클래시 대지, 조건마다 평가 200회)</div>
+    <h2>법규가 촘촘한 대지에서는 AI가 답의 영역을 찾고, GA는 찾지 못했습니다</h2>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>랜덤</th><th>NSGA-II</th><th>AI-추론</th><th>AI-도구</th></tr></thead>
+      <tbody>
+        <tr><th>법규를 지킨 안</th><td>0 (시드 3개 모두)</td><td>0 (시드 3개, 5,000회도 0)</td><td><b>161</b></td><td><b>179</b></td></tr>
+        <tr><th>첫 적합안</th><td>없음</td><td>없음</td><td>21회째</td><td>14회째</td></tr>
+        <tr><th>다섯 목표 종합 (하이퍼볼륨)</th><td>0</td><td>0</td><td>0.211</td><td>0.216</td></tr>
+        <tr><th>80회 이후 늘어난 하이퍼볼륨</th><td>-</td><td>-</td><td>+0.071 (계속 늘어남)</td><td>+0.011 (일찍 멈춤)</td></tr>
+        <tr><th>실제 배치를 다섯 목표 모두에서 이긴 안</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><th>사업성 98% 이상인 적합안</th><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><th>200회에 걸린 시간</th><td>1~2분</td><td>약 1분</td><td>약 48분</td><td>약 8시간 반 (멈춘 11시간 제외)</td></tr>
+        <tr><th>사람이 읽을 수 있는 이유</th><td>없음</td><td>없음</td><td>회마다 판단 글</td><td>12회차까지 판단 글, 그 뒤 자동</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="dl">
+      <li><b>적합안 찾기</b><span>AI 압승. AI는 위반 메시지에서 "남측 경계에 맞춘 23° 격자, 열 간격 0.5H"라는 구조를 읽어 냈고, 이 구조가 적합 영역으로 들어가는 열쇠였습니다. NSGA-II는 숫자를 무작위로 섞어 이 구조에 닿지 못했습니다.</span></li>
+      <li><b>AI 두 조건</b><span>코드를 쓴 AI-도구가 더 빨리 좋은 영역에 들어갔지만(50회에 0.18 대 0.10), 스스로 만든 탐색기로 넘어간 뒤에는 거의 늘지 않았습니다. 끝까지 판단한 AI-추론은 200회에 거의 같은 수준(0.211 대 0.216)까지 따라왔고, 시간은 10분의 1이었습니다.</span></li>
+      <li><b>실제 설계와 비교</b><span>두 AI 모두 실제 라클래시를 다섯 목표 전부에서 이기지는 못했습니다. 대신 "사업성 1.6~4%p를 양보하면 일조·조망·광장이 크게 좋아진다"는 대안을 보여 줍니다.</span></li>
+      <li><b>시간을 같게 맞추면</b><span>NSGA-II를 5,000회(약 33분, AI-추론 48분에 가까움)까지 돌려도 적합안은 0개였습니다. 가장 덜 어긴 안의 위반량은 95(200회) → 79(1,000회) → 57(2,000회) → 44(3,601회)로 줄다가, 그 뒤 1,400회 동안 그대로였습니다. 사업성 99% 고정 조건을 건 5,000회도 적합 0개(최소 위반 99, 그중 55가 사업성 부족)였습니다.</span></li>
+    </ul>
+    <div class="note"><span><b>한 줄 결론</b> 법규가 촘촘한 고밀 대지에서 AI는 GA가 찾지 못한 적합 영역을 스스로 찾았다. 다만 세밀한 최적화는 일찍 멈추므로, AI가 배치 틀(격자·열 간격·높이 배분)을 잡고 GA가 그 안에서 다듬는 결합이 가장 유망하다. 근거는 대지 1곳, 조건마다 AI 1회의 시범 결과다.</span></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">2차 대결 · 사업성 99% 고정 (라클래시 대지, 조건마다 평가 200회)</div>
+    <h2>사업성을 실제 설계 수준으로 묶자, AI 안 132개가 실제 배치를 네 목표 모두에서 앞섰습니다</h2>
+    <p>사업성(용적률 달성률)이 99%를 넘지 못하면 부적합으로 치고, 남은 일조·조망·바람길·동선 네 목표로 겨뤘습니다. 실제 라클래시 배치는 사업성 99.98%라 이 조건을 지킵니다. AI 창은 1차 결과를 볼 수 없는 새 격리 폴더에서 시작했습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>랜덤</th><th>NSGA-II</th><th>NSGA-II 5,000회</th><th>AI-추론</th></tr></thead>
+      <tbody>
+        <tr><th>조건을 다 지킨 안</th><td>0 (시드 3개)</td><td>0 (시드 3개)</td><td>0</td><td><b>158</b></td></tr>
+        <tr><th>첫 적합안</th><td>없음</td><td>없음</td><td>없음</td><td>11회째</td></tr>
+        <tr><th>실제 배치를 네 목표 모두에서 이긴 안</th><td>0</td><td>0</td><td>0</td><td><b>132</b> (첫 안 21회째)</td></tr>
+        <tr><th>네 목표 종합 (하이퍼볼륨, 실제 배치 0.014)</th><td>0</td><td>0</td><td>0</td><td><b>0.062</b></td></tr>
+        <tr><th>가장 덜 어긴 안의 위반량</th><td>120~163</td><td>141~166</td><td>99 (그중 55가 사업성 부족)</td><td>0</td></tr>
+        <tr><th>걸린 시간</th><td>1~2분</td><td>약 1분</td><td>약 30분</td><td>약 1시간 (권한 확인 대기 약 1시간 제외)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>배치도로 비교</h3>
+    <p class="st-hint">AI가 고른 최종 3안과 실제 배치, NSGA-II 5,000회에서 가장 덜 어긴 안. 수리 뒤 배치를 평가 엔진 그림으로 그렸습니다(주황 = 주 채광창 면). 그림을 누르면 크게 열립니다.</p>
+    <div class="st-pngs">
+      <figure>
+        <a href="plans_far99/real.png" target="_blank" rel="noopener"><img src="plans_far99/real.png" alt="실제 라클래시 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>실제 라클래시</b>세대 679 · 사업성 99.98%<br>7개 동, 동 형식 7종을 하나씩. 27~34층</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far99/ai_sun.png" target="_blank" rel="noopener"><img src="plans_far99/ai_sun.png" alt="AI 일조 우선 #199 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>AI 일조 우선 · 평가 #199</b>세대 689 · 사업성 99.2%<br>6개 동. 1열 서쪽 동을 29층으로 낮추고 그 몫을 홈 남쪽 동으로 옮김</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far99/ai_plaza.png" target="_blank" rel="noopener"><img src="plans_far99/ai_plaza.png" alt="AI 광장 우선 #200 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>AI 광장 우선 · 평가 #200</b>세대 671 · 사업성 99.2%<br>홈 남쪽 동을 폭 좁은 탑(104형)으로 바꿔 빈 땅을 한 덩어리로</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far99/ai_bal.png" target="_blank" rel="noopener"><img src="plans_far99/ai_bal.png" alt="AI 균형 #191 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>AI 균형 · 평가 #191</b>세대 685 · 사업성 99.2%<br>일조 우선안과 같은 배치, 층수만 조정(1열 서쪽 34층, 홈 남쪽 28층)</figcaption>
+      </figure>
+      <figure class="fail">
+        <a href="plans_far99/ga5k.png" target="_blank" rel="noopener"><img src="plans_far99/ga5k.png" alt="NSGA-II 5,000회 최선 #3601 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>NSGA-II 5,000회 최선 · 평가 #3601</b>세대 268 · 용적률 130% · 위반량 99<br>위반을 줄이려 동을 11~28층으로 낮춰 사업성 44%</figcaption>
+      </figure>
+    </div>
+    <div class="tbl"><table class="st-cmp">
+      <thead><tr><th></th><th>실제 라클래시</th><th>AI 일조 우선 #199</th><th>AI 광장 우선 #200</th><th>AI 균형 #191</th><th>NSGA-II 5,000회 최선 #3601</th></tr></thead>
+      <tbody>
+        <tr><th>사업성</th><td>99.98%</td><td>99.2% <small>−0.8</small></td><td>99.2% <small>−0.8</small></td><td>99.2% <small>−0.8</small></td><td>–</td></tr>
+        <tr><th>일조</th><td>66.7%</td><td>81.1% <small>+14.4</small></td><td>76.8% <small>+10.0</small></td><td>78.1% <small>+11.4</small></td><td>–</td></tr>
+        <tr><th>조망</th><td>23.9%</td><td>26.0% <small>+2.1</small></td><td>28.8% <small>+4.9</small></td><td>28.2% <small>+4.3</small></td><td>–</td></tr>
+        <tr><th>바람길</th><td>39.9%</td><td>41.3% <small>+1.5</small></td><td>40.8% <small>+1.0</small></td><td>41.1% <small>+1.2</small></td><td>–</td></tr>
+        <tr><th>동선(광장)</th><td>21.8%</td><td>51.8% <small>+30.0</small></td><td>59.4% <small>+37.6</small></td><td>51.7% <small>+29.9</small></td><td>–</td></tr>
+        <tr><th>세대 수</th><td>679</td><td>689</td><td>671</td><td>685</td><td>268</td></tr>
+        <tr><th>동 수·층수</th><td>7개 동 · 27~34층</td><td>6개 동 · 19~34층</td><td>6개 동 · 21~34층</td><td>6개 동 · 19~34층</td><td>6개 동 · 11~28층</td></tr>
+        <tr><th>판상형 세대 비율</th><td>65%</td><td>100%</td><td>86%</td><td>100%</td><td>73%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="st-hint">작은 숫자는 실제 배치와의 차이(%p). NSGA-II 최선안은 부적합이라 목표값을 계산하지 않습니다.</p>
+
+    <ul class="dl">
+      <li><b>어떻게 이겼나</b><span>AI는 첫 회에 35° 회전으로 시작했다가 6회째부터 1차 때와 같은 "남측 경계에 맞춘 23° 격자"를 다시 찾아 썼고, 11회째에 첫 적합안을 냈습니다. 동은 7개에서 6개로 줄이고, 긴 판상형(105형 55m, 107형 46m)을 34층까지 올려 용적률을 채웠습니다. 그렇게 생긴 빈 땅을 남쪽과 가운데로 모았습니다. 가장 큰 차이는 동선(중앙 광장 비율)으로, 실제 21.8%가 51.7~59.4%가 되었습니다. 일조도 66.7%에서 76.8~81.1%로 올랐습니다.</span></li>
+      <li><b>탐색 흐름</b><span>네 목표 하이퍼볼륨은 25회 0.032 → 50회 0.052 → 100회 0.054 → 200회 0.062로 늘었습니다. 큰 틀(6개 동, 23° 격자, 105·107형 34층)은 6회째에 정해졌습니다. 그 뒤로는 작은 동 하나의 형식 바꾸기, 층수 옮기기, 동을 1~4m씩 밀기, 홈 남쪽 동을 탑으로 바꾸기 같은 조정이었습니다. 최종 3안은 모두 마지막 10회 안에 나왔습니다.</span></li>
+      <li><b>NSGA-II</b><span>5,000회 최선안은 위반을 줄이려고 동을 11~28층으로 낮췄고, 그 결과 사업성이 44%에 그쳤습니다. 이 대지에서는 법규와 사업성 조건이 서로 반대로 당기는데, 숫자를 섞는 방식으로는 둘을 함께 맞추지 못했습니다.</span></li>
+      <li><b>읽을 때 주의</b><span>"엔진 지표로 이겼다"는 뜻이지 실제 설계보다 낫다는 뜻은 아닙니다. AI 안은 긴 판상 동을 34층까지 올렸습니다(실제 105형은 28층, 107형은 27층). 그래서 큰 벽면이 생기는데, 엔진은 경관·스카이라인 심의, 평형 구성, 공사비, 지하 주차, 조경을 보지 않습니다. 사업성도 99.2%로 실제(99.98%)보다 0.8%p 낮습니다. 세대 수는 671~689로 실제 679와 비슷합니다.</span></li>
+      <li><b>한계</b><span>대지 1곳, AI 실행 1회. 대화 기록 점검 결과 폴더 밖 접근 0, 계산 명령 0, 사람 개입은 시작 지시 1번뿐이었습니다.</span></li>
+    </ul>
+    <div class="note"><span><b>한 줄 결론</b> 사업성을 고정 조건으로 주자 AI는 약 1시간 만에, 엔진 기준 네 목표 모두에서 실제 설계를 앞서는 안을 132개 냈다. GA는 5,000회를 돌려도 조건을 지키는 안을 하나도 내지 못했다. 남은 물음은 "엔진이 보지 않는 기준(높이·경관·평형)까지 조건으로 넣어도 이기는가"다.</span></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">3차 대결 · 사업성 99% + 동 형식별 층수 상한 (라클래시 대지, 조건마다 평가 200회)</div>
+    <h2>층수를 실제처럼 묶자, AI는 적합안 137개를 냈지만 실제 배치를 이기지는 못했습니다</h2>
+    <p>2차 조건에 동 형식별 층수 상한을 더했습니다. 상한은 라클래시의 실제 층수입니다(101형 28, 102형 29, 103·104형 34, 105형 28, 106형 30, 107형 27층). 2차에서 AI가 긴 판상형을 34층까지 올려 이긴 길을 막은 셈입니다. AI 폴더에는 상한만 조건으로 주고, 실제 배치의 목표값은 주지 않았습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>랜덤</th><th>NSGA-II</th><th>AI-추론</th></tr></thead>
+      <tbody>
+        <tr><th>조건을 다 지킨 안</th><td>0 (시드 3개)</td><td>0 (시드 3개)</td><td><b>137</b></td></tr>
+        <tr><th>첫 적합안</th><td>없음</td><td>없음</td><td>21회째</td></tr>
+        <tr><th>실제 배치를 네 목표 모두에서 이긴 안</th><td>0</td><td>0</td><td><b>0</b></td></tr>
+        <tr><th>실제 배치에 네 목표 모두 진 안</th><td>–</td><td>–</td><td>43</td></tr>
+        <tr><th>네 목표 종합 (하이퍼볼륨, 실제 배치 0.014)</th><td>0</td><td>0</td><td>0.017</td></tr>
+        <tr><th>가장 덜 어긴 안의 위반량</th><td>120~171</td><td>142~166</td><td>0</td></tr>
+        <tr><th>걸린 시간</th><td>1~2분</td><td>1~2분</td><td>약 3시간 반 (사용 한도 대기 약 1시간 포함)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>배치도로 비교</h3>
+    <p class="st-hint">AI가 고른 최종 3안과 실제 배치. 수리 뒤 배치를 평가 엔진 그림으로 그렸습니다(주황 = 주 채광창 면, 동 위 숫자 = 층수). 그림을 누르면 크게 열립니다.</p>
+    <div class="st-pngs">
+      <figure>
+        <a href="plans_far99/real.png" target="_blank" rel="noopener"><img src="plans_far99/real.png" alt="실제 라클래시 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>실제 라클래시</b>세대 679 · 사업성 99.98%<br>7개 동. 탑상형 103·104형을 34층으로 써서 용적률을 채움</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far99cap/ai3_sun.png" target="_blank" rel="noopener"><img src="plans_far99cap/ai3_sun.png" alt="3차 AI 일조 우선 #158 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>AI 일조 우선 · 평가 #158</b>세대 674 · 사업성 99.2%<br>9개 동, 모두 판상형. 1열 그림자 안의 서측동을 14층으로 낮춤</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far99cap/ai3_plaza.png" target="_blank" rel="noopener"><img src="plans_far99cap/ai3_plaza.png" alt="3차 AI 광장 우선 #98 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>AI 광장 우선 · 평가 #98</b>세대 679 · 사업성 99.2%<br>2열을 짧은 106형으로 바꿔 동쪽 통로를 넓히고 광장을 한 덩어리로</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far99cap/ai3_bal.png" target="_blank" rel="noopener"><img src="plans_far99cap/ai3_bal.png" alt="3차 AI 균형 #192 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>AI 균형 · 평가 #192</b>세대 669 · 사업성 99.1%<br>남쪽 0열을 11층으로 올린 몫만큼 2열을 22층으로 낮춤</figcaption>
+      </figure>
+    </div>
+    <div class="tbl"><table class="st-cmp">
+      <thead><tr><th></th><th>실제 라클래시</th><th>AI 일조 우선 #158</th><th>AI 광장 우선 #98</th><th>AI 균형 #192</th></tr></thead>
+      <tbody>
+        <tr><th>사업성</th><td>99.98%</td><td>99.2% <small>−0.8</small></td><td>99.2% <small>−0.8</small></td><td>99.1% <small>−0.9</small></td></tr>
+        <tr><th>일조</th><td>66.7%</td><td>68.7% <small>+2.0</small></td><td>61.1% <small>−5.6</small></td><td>63.8% <small>−2.9</small></td></tr>
+        <tr><th>조망</th><td>23.9%</td><td>13.7% <small>−10.2</small></td><td>20.0% <small>−3.8</small></td><td>21.7% <small>−2.2</small></td></tr>
+        <tr><th>바람길</th><td>39.9%</td><td>35.7% <small>−4.2</small></td><td>36.3% <small>−3.6</small></td><td>36.9% <small>−3.0</small></td></tr>
+        <tr><th>동선(광장)</th><td>21.8%</td><td>30.9% <small>+9.1</small></td><td>32.2% <small>+10.4</small></td><td>30.1% <small>+8.3</small></td></tr>
+        <tr><th>세대 수</th><td>679</td><td>674</td><td>679</td><td>669</td></tr>
+        <tr><th>동 수·층수</th><td>7개 동 · 27~34층</td><td>9개 동 · 10~30층</td><td>9개 동 · 10~30층</td><td>9개 동 · 10~30층</td></tr>
+        <tr><th>판상형 세대 비율</th><td>65%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="st-hint">작은 숫자는 실제 배치와의 차이(%p). 적합안 137개 중 실제보다 나은 안은 일조 15개, 동선 92개, 조망 0개, 바람길 0개였습니다.</p>
+
+    <ul class="dl">
+      <li><b>AI가 찾은 틀</b><span>이번에도 23° 회전 격자를 썼습니다. 34층이 막히자 동을 9개로 늘렸고, 남쪽 경계의 사선 여유 띠에 10~11층의 낮은 "0열"을 깔아 연면적을 채웠습니다. 14회차에는 동 하나를 북동쪽으로 옮겨 광장을 한 덩어리로 이었고, 동선이 0.18에서 0.30으로 올랐습니다. 탑상형(103·104형)은 네 면이 모두 창이라 이격을 맞추지 못해 쓰지 않았습니다.</span></li>
+      <li><b>왜 못 이겼나</b><span>실제 배치는 탑상형 두 동을 34층으로 올려 같은 용적률을 7개 동으로 채웁니다. 그래서 동 사이로 공원·하천이 보이고 바람이 빠집니다. AI는 판상형 9개 동이라 입면이 막혀 조망과 바람길이 실제보다 낮았고, 바람길은 200회 내내 0.35~0.38에 머물렀습니다. 대신 광장은 실제보다 8~10%p 넓습니다.</span></li>
+      <li><b>탐색 흐름</b><span>하이퍼볼륨은 25회 0.005 → 50회 0.009 → 100회 0.016 → 200회 0.017로, 100회 뒤에는 거의 늘지 않았습니다. 위치를 여유 없이 잡아 0.0m 부족으로 버린 회차가 3번(평가 15회) 있었습니다.</span></li>
+      <li><b>랜덤·NSGA-II</b><span>1·2차와 같이 적합안 0개였습니다. 시드 3개를 합친 600회 중 층수 상한을 넘은 안이 랜덤 441회·NSGA-II 381회, 사업성이 모자란 안이 506회·529회였습니다.</span></li>
+      <li><b>실행 기록</b><span>AI 응답이 안전 분류기에 5번 막혔고, 그중 4번은 창이 에러로 멈췄습니다. 같은 폴더를 이어 가는 창 2개로 끝냈습니다. 막히면 "계속"을 다시 보내는 스크립트로 이어 갔고, 첫 적합안이 나온 뒤로는 차단이 없었습니다. 대화 기록 점검 결과 폴더 밖 접근 0, 계산 명령 0이었습니다.</span></li>
+    </ul>
+    <div class="note"><span><b>한 줄 결론</b> 2차의 압승은 "긴 판상형을 34층까지 올리기"라는, 실제 설계가 쓰지 않은 높이 덕분이었다. 실제 층수를 조건으로 주자 AI는 여전히 GA가 못 찾는 적합 영역을 찾았지만, 조망과 바람길에서 실제 설계를 넘지 못했다. 탑상형을 섞어 높이로 틈을 만드는 실제 설계의 판단이 엔진 지표로도 확인된 셈이다. 근거는 AI 1회 실행이다.</span></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4차 대결 · 사업성 99.9% 고정, 각 6시간 (라클래시 대지, 평가 횟수 제한 없음)</div>
+    <h2>시간을 넉넉히 주어도 NSGA-II는 적합안 0개, AI는 3.3시간에 실제 배치를 이긴 안 1,169개를 냈습니다</h2>
+    <p>평가 횟수(200회) 대신 실제로 돈 시간을 똑같이 6시간 주었습니다. 사업성은 99.9% 이상이어야 적합이고(실제 라클래시 99.98%), 층수 상한은 없습니다(10~34층). 목표는 일조·조망·바람길·동선 넷입니다. NSGA-II를 먼저 따로 돌리고, 끝난 뒤 AI-추론을 돌렸습니다. AI는 주간 사용량이 75%에 닿아 <b>3.34시간</b>에서 끝났습니다. 그래서 AI는 GA보다 짧게 돌았습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>NSGA-II (시드 1)</th><th>AI-추론</th></tr></thead>
+      <tbody>
+        <tr><th>실제로 돈 시간</th><td>6시간</td><td><b>3.34시간</b> (주간 사용량 상한으로 6시간 전에 끝)</td></tr>
+        <tr><th>평가 횟수</th><td>57,072</td><td>1,400</td></tr>
+        <tr><th>조건을 다 지킨 안</th><td>0</td><td><b>1,190</b> (85%)</td></tr>
+        <tr><th>첫 적합안</th><td>없음</td><td>16회째 (14분)</td></tr>
+        <tr><th>실제 배치를 네 목표 모두에서 이긴 안</th><td>0</td><td><b>1,169</b> (첫 안 31회째, 19분)</td></tr>
+        <tr><th>실제 배치에 네 목표 모두 진 안</th><td>–</td><td>0</td></tr>
+        <tr><th>네 목표 종합 (하이퍼볼륨, 실제 배치 0.014)</th><td>0</td><td><b>0.053</b></td></tr>
+        <tr><th>가장 덜 어긴 안의 위반량</th><td>85.9 (그중 54.7이 사업성 부족, 사업성 45%)</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>시간에 따른 변화</h3>
+    <div class="swatch"><span><i style="background:var(--c-ai)"></i>AI-추론</span><span><i style="background:var(--c-ga)"></i>NSGA-II</span><span><i style="height:0;border-top:2px dashed var(--ink)"></i>실제 배치</span></div>
+    <div class="fig tipbox">
+<svg viewBox="0 0 720 430" role="img" aria-label="4차 대결 시간 축 비교: 위는 네 목표 하이퍼볼륨, 아래는 가장 덜 어긴 안의 위반량">
+<line class="st-grid" x1="62" x2="552" y1="226.0" y2="226.0"/><text class="st-tick" x="54" y="230.0" text-anchor="end">0</text>
+<line class="st-grid" x1="62" x2="552" y1="173.5" y2="173.5"/><text class="st-tick" x="54" y="177.5" text-anchor="end">0.015</text>
+<line class="st-grid" x1="62" x2="552" y1="121.0" y2="121.0"/><text class="st-tick" x="54" y="125.0" text-anchor="end">0.03</text>
+<line class="st-grid" x1="62" x2="552" y1="68.5" y2="68.5"/><text class="st-tick" x="54" y="72.5" text-anchor="end">0.045</text>
+<line class="st-grid" x1="62" x2="552" y1="16.0" y2="16.0"/><text class="st-tick" x="54" y="20.0" text-anchor="end">0.06</text>
+<line class="st-grid" x1="62" x2="552" y1="386.0" y2="386.0"/><text class="st-tick" x="54" y="390.0" text-anchor="end">0</text>
+<line class="st-grid" x1="62" x2="552" y1="358.5" y2="358.5"/><text class="st-tick" x="54" y="362.5" text-anchor="end">35</text>
+<line class="st-grid" x1="62" x2="552" y1="331.0" y2="331.0"/><text class="st-tick" x="54" y="335.0" text-anchor="end">70</text>
+<line class="st-grid" x1="62" x2="552" y1="303.5" y2="303.5"/><text class="st-tick" x="54" y="307.5" text-anchor="end">105</text>
+<line class="st-grid" x1="62" x2="552" y1="276.0" y2="276.0"/><text class="st-tick" x="54" y="280.0" text-anchor="end">140</text>
+<text class="st-tick" x="62.0" y="404" text-anchor="middle">0</text>
+<text class="st-tick" x="143.7" y="404" text-anchor="middle">1</text>
+<text class="st-tick" x="225.3" y="404" text-anchor="middle">2</text>
+<text class="st-tick" x="307.0" y="404" text-anchor="middle">3</text>
+<text class="st-tick" x="388.7" y="404" text-anchor="middle">4</text>
+<text class="st-tick" x="470.3" y="404" text-anchor="middle">5</text>
+<text class="st-tick" x="552.0" y="404" text-anchor="middle">6</text>
+<text class="st-ax" x="307" y="424" text-anchor="middle">실제로 돈 시간 (시간, 사용 한도로 쉰 시간 제외)</text>
+<text class="st-ax" x="14" y="121" text-anchor="middle" transform="rotate(-90 14 121)">네 목표 하이퍼볼륨</text>
+<text class="st-ax" x="14" y="331" text-anchor="middle" transform="rotate(-90 14 331)">가장 덜 어긴 안의 위반량</text>
+<line class="st-ref" x1="62" x2="552" y1="177.5" y2="177.5"/><text class="st-lab" x="558" y="181.5">실제 배치 0.014</text>
+<polyline class="st-line st-ai" points="62.0,226.0 68.8,226.0 75.6,226.0 82.4,179.3 89.2,116.5 96.0,89.3 102.8,84.7 109.6,79.9 116.4,66.7 123.2,53.4 130.1,53.3 136.9,50.6 143.7,50.2 150.5,50.1 157.3,49.2 164.1,48.2 170.9,47.2 177.7,46.9 184.5,44.6 191.3,44.5 198.1,44.3 204.9,44.0 211.7,43.3 218.5,42.8 225.3,42.8 232.1,42.6 238.9,42.5 245.8,42.2 252.6,42.1 259.4,42.1 266.2,42.1 273.0,42.1 279.8,42.1 286.6,41.8 293.4,41.8 300.2,41.8 307.0,41.8 313.8,39.1 320.6,39.1 327.4,39.1 334.2,39.0 334.5,39.0"/>
+<circle class="st-hit" cx="82.4" cy="179.3" r="7" data-tip="AI-추론 · 0.25시간, 평가 20회, 적합안 4개: 하이퍼볼륨 0.013"><title>AI-추론 · 0.25시간, 평가 20회, 적합안 4개: 하이퍼볼륨 0.013</title></circle>
+<circle class="st-hit" cx="102.8" cy="84.7" r="7" data-tip="AI-추론 · 0.50시간, 평가 80회, 적합안 43개: 하이퍼볼륨 0.040"><title>AI-추론 · 0.50시간, 평가 80회, 적합안 43개: 하이퍼볼륨 0.040</title></circle>
+<circle class="st-hit" cx="123.2" cy="53.4" r="7" data-tip="AI-추론 · 0.75시간, 평가 160회, 적합안 107개: 하이퍼볼륨 0.049"><title>AI-추론 · 0.75시간, 평가 160회, 적합안 107개: 하이퍼볼륨 0.049</title></circle>
+<circle class="st-hit" cx="143.7" cy="50.2" r="7" data-tip="AI-추론 · 1.00시간, 평가 264회, 적합안 179개: 하이퍼볼륨 0.050"><title>AI-추론 · 1.00시간, 평가 264회, 적합안 179개: 하이퍼볼륨 0.050</title></circle>
+<circle class="st-hit" cx="164.1" cy="48.2" r="7" data-tip="AI-추론 · 1.25시간, 평가 370회, 적합안 278개: 하이퍼볼륨 0.051"><title>AI-추론 · 1.25시간, 평가 370회, 적합안 278개: 하이퍼볼륨 0.051</title></circle>
+<circle class="st-hit" cx="184.5" cy="44.6" r="7" data-tip="AI-추론 · 1.50시간, 평가 500회, 적합안 387개: 하이퍼볼륨 0.052"><title>AI-추론 · 1.50시간, 평가 500회, 적합안 387개: 하이퍼볼륨 0.052</title></circle>
+<circle class="st-hit" cx="204.9" cy="44.0" r="7" data-tip="AI-추론 · 1.75시간, 평가 625회, 적합안 508개: 하이퍼볼륨 0.052"><title>AI-추론 · 1.75시간, 평가 625회, 적합안 508개: 하이퍼볼륨 0.052</title></circle>
+<circle class="st-hit" cx="225.3" cy="42.8" r="7" data-tip="AI-추론 · 2.00시간, 평가 750회, 적합안 630개: 하이퍼볼륨 0.052"><title>AI-추론 · 2.00시간, 평가 750회, 적합안 630개: 하이퍼볼륨 0.052</title></circle>
+<circle class="st-hit" cx="245.8" cy="42.2" r="7" data-tip="AI-추론 · 2.25시간, 평가 870회, 적합안 720개: 하이퍼볼륨 0.053"><title>AI-추론 · 2.25시간, 평가 870회, 적합안 720개: 하이퍼볼륨 0.053</title></circle>
+<circle class="st-hit" cx="266.2" cy="42.1" r="7" data-tip="AI-추론 · 2.50시간, 평가 990회, 적합안 807개: 하이퍼볼륨 0.053"><title>AI-추론 · 2.50시간, 평가 990회, 적합안 807개: 하이퍼볼륨 0.053</title></circle>
+<circle class="st-hit" cx="286.6" cy="41.8" r="7" data-tip="AI-추론 · 2.75시간, 평가 1115회, 적합안 916개: 하이퍼볼륨 0.053"><title>AI-추론 · 2.75시간, 평가 1115회, 적합안 916개: 하이퍼볼륨 0.053</title></circle>
+<circle class="st-hit" cx="307.0" cy="41.8" r="7" data-tip="AI-추론 · 3.00시간, 평가 1240회, 적합안 1039개: 하이퍼볼륨 0.053"><title>AI-추론 · 3.00시간, 평가 1240회, 적합안 1039개: 하이퍼볼륨 0.053</title></circle>
+<circle class="st-hit" cx="327.4" cy="39.1" r="7" data-tip="AI-추론 · 3.25시간, 평가 1360회, 적합안 1154개: 하이퍼볼륨 0.053"><title>AI-추론 · 3.25시간, 평가 1360회, 적합안 1154개: 하이퍼볼륨 0.053</title></circle>
+<circle class="st-hit" cx="334.5" cy="39.0" r="7" data-tip="AI-추론 · 3.34시간, 평가 1400회, 적합안 1190개: 하이퍼볼륨 0.053"><title>AI-추론 · 3.34시간, 평가 1400회, 적합안 1190개: 하이퍼볼륨 0.053</title></circle>
+<circle class="st-mark st-ai" cx="87.5" cy="179.3" r="5" data-tip="실제 배치를 네 목표 모두에서 이긴 첫 안: 평가 #31, 19분"><title>실제 배치를 네 목표 모두에서 이긴 첫 안: 평가 #31, 19분</title></circle>
+<line class="st-grid" x1="334.5" x2="334.5" y1="16" y2="386" stroke-dasharray="3 3"/>
+<text class="st-lab" x="342.5" y="43.0">AI-추론 0.053</text>
+<text class="st-tick" x="342.5" y="61.0">3.34시간에 끝 (주간 사용량 상한)</text>
+<polyline class="st-line st-ga" points="62.0,226.0 552.0,226.0"/>
+<text class="st-lab" x="558" y="230.0">NSGA-II 0</text>
+<polyline class="st-line st-ai" points="70.9,348.0 70.9,348.0 70.9,368.6 79.5,368.6 79.5,383.8 80.8,383.8 80.8,386.0 334.5,386.0"/>
+<polyline class="st-line st-ga" points="68.8,283.6 75.6,283.6 75.6,308.0 82.4,308.0 82.4,308.0 89.2,308.0 89.2,308.0 96.0,308.0 96.0,308.0 102.8,308.0 102.8,308.0 109.6,308.0 109.6,308.8 116.4,308.8 116.4,316.2 123.2,316.2 123.2,316.2 130.1,316.2 130.1,316.2 136.9,316.2 136.9,316.2 143.7,316.2 143.7,316.2 150.5,316.2 150.5,316.2 157.3,316.2 157.3,316.2 164.1,316.2 164.1,316.2 170.9,316.2 170.9,316.2 177.7,316.2 177.7,316.2 184.5,316.2 184.5,316.2 191.3,316.2 191.3,316.2 198.1,316.2 198.1,318.5 204.9,318.5 204.9,318.5 211.7,318.5 211.7,318.5 218.5,318.5 218.5,318.5 225.3,318.5 225.3,318.5 232.1,318.5 232.1,318.5 238.9,318.5 238.9,318.5 245.8,318.5 245.8,318.5 252.6,318.5 252.6,318.5 259.4,318.5 259.4,318.5 266.2,318.5 266.2,318.5 273.0,318.5 273.0,318.5 279.8,318.5 279.8,318.5 286.6,318.5 286.6,318.5 293.4,318.5 293.4,318.5 300.2,318.5 300.2,318.5 307.0,318.5 307.0,318.5 313.8,318.5 313.8,318.5 320.6,318.5 320.6,318.5 327.4,318.5 327.4,318.5 334.2,318.5 334.2,318.5 341.0,318.5 341.0,318.5 347.8,318.5 347.8,318.5 354.6,318.5 354.6,318.5 361.4,318.5 361.4,318.5 368.2,318.5 368.2,318.5 375.1,318.5 375.1,318.5 381.9,318.5 381.9,318.5 388.7,318.5 388.7,318.5 395.5,318.5 395.5,318.5 402.3,318.5 402.3,318.5 409.1,318.5 409.1,318.5 415.9,318.5 415.9,318.5 422.7,318.5 422.7,318.5 429.5,318.5 429.5,318.5 436.3,318.5 436.3,318.5 443.1,318.5 443.1,318.5 449.9,318.5 449.9,318.5 456.7,318.5 456.7,318.5 463.5,318.5 463.5,318.5 470.3,318.5 470.3,318.5 477.1,318.5 477.1,318.5 483.9,318.5 483.9,318.5 490.8,318.5 490.8,318.5 497.6,318.5 497.6,318.5 504.4,318.5 504.4,318.5 511.2,318.5 511.2,318.5 518.0,318.5 518.0,318.5 524.8,318.5 524.8,318.5 531.6,318.5 531.6,318.5 538.4,318.5 538.4,318.5 545.2,318.5 545.2,318.5 552.0,318.5 552.0,318.5 552.0,318.5 552.0,318.5"/>
+<circle class="st-hit" cx="68.8" cy="283.6" r="7" data-tip="NSGA-II · 0.08시간, 평가 671회: 가장 덜 어긴 안의 위반량 130.3 (적합안 0)"><title>NSGA-II · 0.08시간, 평가 671회: 가장 덜 어긴 안의 위반량 130.3 (적합안 0)</title></circle>
+<circle class="st-hit" cx="109.6" cy="308.8" r="7" data-tip="NSGA-II · 0.58시간, 평가 5,641회: 가장 덜 어긴 안의 위반량 98.2 (적합안 0)"><title>NSGA-II · 0.58시간, 평가 5,641회: 가장 덜 어긴 안의 위반량 98.2 (적합안 0)</title></circle>
+<circle class="st-hit" cx="150.5" cy="316.2" r="7" data-tip="NSGA-II · 1.08시간, 평가 11,198회: 가장 덜 어긴 안의 위반량 88.9 (적합안 0)"><title>NSGA-II · 1.08시간, 평가 11,198회: 가장 덜 어긴 안의 위반량 88.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="191.3" cy="316.2" r="7" data-tip="NSGA-II · 1.58시간, 평가 16,617회: 가장 덜 어긴 안의 위반량 88.9 (적합안 0)"><title>NSGA-II · 1.58시간, 평가 16,617회: 가장 덜 어긴 안의 위반량 88.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="232.1" cy="318.5" r="7" data-tip="NSGA-II · 2.08시간, 평가 22,003회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 2.08시간, 평가 22,003회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="273.0" cy="318.5" r="7" data-tip="NSGA-II · 2.58시간, 평가 27,349회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 2.58시간, 평가 27,349회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="313.8" cy="318.5" r="7" data-tip="NSGA-II · 3.08시간, 평가 32,495회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 3.08시간, 평가 32,495회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="354.6" cy="318.5" r="7" data-tip="NSGA-II · 3.58시간, 평가 37,147회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 3.58시간, 평가 37,147회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="395.5" cy="318.5" r="7" data-tip="NSGA-II · 4.08시간, 평가 41,590회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 4.08시간, 평가 41,590회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="436.3" cy="318.5" r="7" data-tip="NSGA-II · 4.58시간, 평가 45,780회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 4.58시간, 평가 45,780회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="477.1" cy="318.5" r="7" data-tip="NSGA-II · 5.08시간, 평가 49,946회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 5.08시간, 평가 49,946회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="518.0" cy="318.5" r="7" data-tip="NSGA-II · 5.58시간, 평가 53,703회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 5.58시간, 평가 53,703회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="552.0" cy="318.5" r="7" data-tip="NSGA-II · 6.00시간, 평가 57,072회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 6.00시간, 평가 57,072회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-hit" cx="552.0" cy="318.5" r="7" data-tip="NSGA-II · 6.00시간, 평가 57,072회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)"><title>NSGA-II · 6.00시간, 평가 57,072회: 가장 덜 어긴 안의 위반량 85.9 (적합안 0)</title></circle>
+<circle class="st-mark st-ai" cx="80.8" cy="386.0" r="5" data-tip="AI-추론 첫 적합안: 평가 #16, 14분"><title>AI-추론 첫 적합안: 평가 #16, 14분</title></circle>
+<text class="st-lab" x="558" y="322.5">NSGA-II 85.9</text>
+<text class="st-lab" x="558" y="390.0">AI-추론 0</text>
+</svg>
+    </div>
+    <p class="caption">가로축은 실제로 돈 시간입니다. AI의 사용 한도 대기(5시간 한도 4번, 약 15시간)는 뺐습니다. 위: 네 목표 하이퍼볼륨. AI는 1시간에 0.050까지 오르고, 남은 2.3시간에 0.053으로 6% 더 늘었습니다. NSGA-II는 적합안이 없어 6시간 내내 0입니다. 아래: 그때까지 가장 덜 어긴 안의 위반량. NSGA-II는 1.63시간(평가 17,169회)에 85.9까지 내려간 뒤 4.4시간 동안 그대로였습니다. 점에 마우스를 올리면 값이 보입니다.</p>
+
+    <h3>배치도로 비교</h3>
+    <p class="st-hint">AI가 고른 최종 3안과 실제 배치. 평가 엔진 그림입니다(주황 = 주 채광창 면, 동 위 숫자 = 층수). 그림을 누르면 크게 열립니다.</p>
+    <div class="st-pngs">
+      <figure>
+        <a href="plans_far99/real.png" target="_blank" rel="noopener"><img src="plans_far99/real.png" alt="실제 라클래시 배치도" loading="lazy" width="734" height="777"></a>
+        <figcaption><b>실제 라클래시</b>세대 679 · 사업성 99.98%<br>7개 동, 27~34층. 탑상형 103·104형 포함</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far999h6/ai4_sun.png" target="_blank" rel="noopener"><img src="plans_far999h6/ai4_sun.png" alt="4차 AI 일조 우선 #1204 배치도" loading="lazy" width="734" height="809"></a>
+        <figcaption><b>AI 일조 우선 · 평가 #1204</b>세대 676 · 사업성 99.94%<br>남서 동을 16층으로 낮추고, 서측 가운데 동을 북쪽으로 올려 그 그림자에서 뺌</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far999h6/ai4_plaza.png" target="_blank" rel="noopener"><img src="plans_far999h6/ai4_plaza.png" alt="4차 AI 광장 우선 #1320 배치도" loading="lazy" width="734" height="809"></a>
+        <figcaption><b>AI 광장 우선 · 평가 #1320</b>세대 676 · 사업성 99.94%<br>서측 가운데 동을 경로당 이격 한계까지 남쪽으로 내리고 31°로 돌려 통로를 넓힘</figcaption>
+      </figure>
+      <figure>
+        <a href="plans_far999h6/ai4_bal.png" target="_blank" rel="noopener"><img src="plans_far999h6/ai4_bal.png" alt="4차 AI 균형 #1180 배치도" loading="lazy" width="734" height="809"></a>
+        <figcaption><b>AI 균형 · 평가 #1180</b>세대 676 · 사업성 99.94%<br>서측 가운데 동을 일조가 꺾이는 경계 바로 위에 둬 광장과 일조를 함께 지킴</figcaption>
+      </figure>
+    </div>
+    <div class="tbl"><table class="st-cmp">
+      <thead><tr><th></th><th>실제 라클래시</th><th>AI 일조 우선 #1204</th><th>AI 광장 우선 #1320</th><th>AI 균형 #1180</th></tr></thead>
+      <tbody>
+        <tr><th>사업성</th><td>99.98%</td><td>99.94% <small>−0.04</small></td><td>99.94% <small>−0.04</small></td><td>99.94% <small>−0.04</small></td></tr>
+        <tr><th>일조</th><td>66.7%</td><td>87.3% <small>+20.6</small></td><td>74.9% <small>+8.1</small></td><td>84.8% <small>+18.0</small></td></tr>
+        <tr><th>조망</th><td>23.9%</td><td>31.1% <small>+7.2</small></td><td>31.1% <small>+7.2</small></td><td>31.5% <small>+7.6</small></td></tr>
+        <tr><th>바람길</th><td>39.9%</td><td>40.7% <small>+0.8</small></td><td>41.2% <small>+1.3</small></td><td>40.9% <small>+1.0</small></td></tr>
+        <tr><th>동선(광장)</th><td>21.8%</td><td>34.9% <small>+13.1</small></td><td>45.6% <small>+23.8</small></td><td>42.0% <small>+20.2</small></td></tr>
+        <tr><th>광장 면적</th><td>5,760m²</td><td>9,205m²</td><td>12,045m²</td><td>11,077m²</td></tr>
+        <tr><th>세대 수</th><td>679</td><td>676</td><td>676</td><td>676</td></tr>
+        <tr><th>동 수·층수</th><td>7개 동 · 27~34층</td><td>6개 동 · 16~34층</td><td>6개 동 · 16~34층</td><td>6개 동 · 16~34층</td></tr>
+        <tr><th>판상형 세대 비율</th><td>65%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="st-hint">작은 숫자는 실제 배치와의 차이(%p). 적합안 1,190개 중 실제보다 나은 안은 일조 1,185개, 조망 1,174개, 바람길 1,190개, 동선 1,180개였습니다.</p>
+
+    <ul class="dl">
+      <li><b>AI가 찾은 틀</b><span>이번에도 23° 회전 격자였습니다. 105형·107형 각 3개, 모두 판상형인 6개 동에, 4개 동을 34층으로 올리고 남쪽 두 동을 16층·20층 안팎으로 낮췄습니다. 4회차(평가 16회째, 14분)에 첫 적합안이 나왔습니다.</span></li>
+      <li><b>무엇을 다듬었나</b><span>사업성 99.9% 고정 아래에서는 연면적 여유가 ±50~80㎡뿐이라 층 배분이 거의 고정이었습니다. 그래서 AI는 위치와 회전만 0.1~0.5m, 0.1~0.25° 단위로 다듬었습니다. 최선은 대개 이격 한계선 바로 앞에 있었습니다(북측 도로·근생, 서측 경계, 채광 이격, 경로당 이격). 최종 3안은 서측 가운데 동 하나의 남북 위치와 회전으로 갈립니다(일조안 b141·23.5° → 균형안 b132 → 광장안 b120·31°). 이상은 AI가 쓴 final.md의 정리입니다.</span></li>
+      <li><b>NSGA-II</b><span>6시간에 57,072회를 평가했습니다(AI의 41배). 가장 덜 어긴 안은 5개 동, 13~25층, 311세대, 사업성 45%였습니다. 법규 위반을 줄이려 층을 낮추면 사업성이 모자라는, 1·2차와 같은 모습입니다.</span></li>
+      <li><b>읽을 때 주의</b><span>2차처럼 층수 상한이 없는 조건입니다. AI는 긴 판상형(105형 55m, 107형 46m)을 34층까지 올렸습니다(실제 105형은 28층, 107형은 27층). 3차에서 실제 층수를 상한으로 주자 AI는 실제 배치를 이기지 못했습니다. 따라서 이 승리의 상당 부분은 높이에서 나옵니다. 엔진은 경관·스카이라인, 평형 구성, 공사비, 지하 주차, 조경을 보지 않습니다.</span></li>
+      <li><b>공정성</b><span>AI는 GA보다 짧게(3.34시간 대 6시간) 돌았고, 평가 횟수는 41분의 1이었습니다. 그래도 GA의 적합안이 0개라 결론의 방향은 같습니다. AI 1회, GA 시드 1개 결과입니다.</span></li>
+      <li><b>실행 기록</b><span>11.26 20:54에 시작해 11.27 15:45에 끝났습니다. 5시간 사용 한도로 4번 멈춰 약 15시간을 기다렸고, 이 시간은 작업 시간에서 뺐습니다. 첫 호출은 평가 40회 뒤 안전 분류기 차단으로 끊겼고, 스크립트가 같은 대화를 이어 갔습니다. 주간 사용량 상한은 AI 폴더 밖 표시 파일로만 알렸고, AI는 "작업 종료" 응답만 받았습니다. 대화 기록 점검 결과 폴더 밖 접근 0, eval 외 명령 0(eval 281회)이었습니다.</span></li>
+    </ul>
+    <div class="note"><span><b>한 줄 결론</b> 시간을 6시간 주어도 NSGA-II는 5만 7천 회 평가에서 조건을 지키는 안을 하나도 찾지 못했다. AI는 3.3시간·1,400회 만에 적합안 1,190개를 냈고, 그중 1,169개가 엔진 기준 네 목표 모두에서 실제 설계를 앞섰다. 다만 층수 상한이 없는 조건의 결과이고, 실제 층수를 상한으로 둔 3차에서는 이기지 못했다. 근거는 AI 1회, GA 시드 1개다.</span></div>
   </section>
 
   <section>
     <div class="eyebrow">다음 단계와 한계</div>
     <h2>시범 결과를 본 실험으로 넓힙니다</h2>
     <ul class="dl">
-      <li><b>진행 중</b><span>AI-도구 실행(60/200회, 적합안 41개). 끝나면 같은 기준으로 정리합니다.</span></li>
+      <li><b>이어서</b><span>대결은 4차로 마칩니다. 다음은 발전 계획 탭의 단계이고, 가장 먼저 3D 실사 비교(세대 창가 시점)를 합니다. 남은 실험 후보: 층수 상한 조건(3차)에서 AI 반복 실행, 탑상형을 쓰도록 이끄는 조건 비교, 목표 고정 모드의 AI-도구 조건.</span></li>
       <li><b>남은 조건</b><span>H 조건(AI 40회 → NSGA-II 160회), API로 돌리는 AI 조건(설정을 고정해 재현성 확보), AI 반복 실행.</span></li>
-      <li><b>GA 공정성</b><span>NSGA-II 5,000회·시드 추가 참고 실행으로 "GA를 약하게 세팅했다"는 반론에 답합니다.</span></li>
+      <li><b>GA 공정성</b><span>NSGA-II 5,000회 참고 실행은 끝(적합 0). 시드를 늘린 반복 실행으로 "GA를 약하게 세팅했다"는 반론에 마저 답합니다.</span></li>
       <li><b>대지 추가</b><span>정형·비정형 대지 2곳. 라클래시처럼 고밀이 아닌 대지에서는 랜덤·NSGA-II도 적합안을 찾을 수 있어 하이퍼볼륨 비교가 본격적으로 됩니다.</span></li>
       <li><b>한계</b><span>지금은 대지 1곳, AI 실행 1회. AI는 실행마다 결과가 달라질 수 있고, 평가 엔진의 간이 지표(M5·M6)는 CFD·실측과 일부만 맞습니다.</span></li>
     </ul>
@@ -5877,6 +6285,54 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
       <dt>법이 또 바뀌면요?</dt>
       <dd>법규 수치는 설정 파일과 지역 프리셋으로 분리되어 있어 값만 바꾸면 됩니다. 2026.11. 정북 기준 개정이 실제 사례입니다.</dd>
     </dl>
+  </section>
+  <nav class="pager" aria-label="이전·다음 페이지"></nav>
+</div>
+<div class="wrap page" id="view-view3d" hidden>
+  <header class="phead">
+    <div class="eyebrow">발표 · 3D 비교 · 동지</div>
+    <h1>같은 대지, 다른 매스</h1>
+    <p class="lead">실제 라클래시와 AI 안을 같은 자리에서 3D로 봅니다. 동지 시각을 옮기며 그림자를 보고, 매스를 돌려 스카이라인을 비교하고, 대표 세대의 창 앞에 서 봅니다.</p>
+  </header>
+  <section>
+    <div class="v3-plans" role="group" aria-label="배치안 고르기" id="v3-plans"></div>
+    <div class="v3-stage" id="v3-stage">
+      <canvas id="v3-canvas" aria-label="배치안 3D 모형. 끌어서 돌리고, 휠이나 두 손가락으로 확대합니다."></canvas>
+      <div class="v3-hud" aria-live="polite"><b id="v3-hud-plan">불러오는 중</b><span id="v3-hud-time"></span><span id="v3-hud-cam"></span></div>
+      <div class="v3-load" id="v3-load">3D 모형을 불러오는 중입니다</div>
+    </div>
+    <div class="v3-ctrl">
+      <div class="v3-time">
+        <button type="button" id="v3-play" aria-pressed="false">재생</button>
+        <label for="v3-slider">동지 진태양시</label>
+        <input type="range" id="v3-slider" min="0" max="48" step="1" value="24">
+        <output id="v3-out" for="v3-slider">12:00</output>
+      </div>
+      <div class="v3-cams" role="group" aria-label="시점" id="v3-cams">
+        <button type="button" data-cam="air" aria-pressed="true">조감</button>
+        <button type="button" data-cam="sky" aria-pressed="false">남쪽 스카이라인</button>
+        <button type="button" data-cam="w0" aria-pressed="false">창 ① 저층</button>
+        <button type="button" data-cam="w1" aria-pressed="false">창 ② 중간층</button>
+        <button type="button" data-cam="w2" aria-pressed="false">창 ③ 조망</button>
+      </div>
+    </div>
+    <div class="v3-unit" id="v3-unit" hidden></div>
+    <div class="tbl">
+      <table class="v3-tbl" id="v3-tbl">
+        <thead><tr><th>안</th><th>일조</th><th>조망</th><th>바람길</th><th>동선</th><th>세대</th><th>동 · 층</th><th>최고 높이</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="caption">수치는 모두 평가 엔진(Python) 값입니다. 행을 누르면 그 안으로 바뀝니다.</p>
+  </section>
+  <section>
+    <div class="eyebrow">읽는 법</div>
+    <ul class="dl">
+      <li><b>그림자</b><span>three.js 그림자는 보여 주기용입니다. 일조 판정은 엔진이 세대마다 동지 2분 간격 광선으로 계산한 값입니다. 창 시점의 "지금 해가 드는가"도 엔진 계산을 그 시각에서 읽은 것입니다.</span></li>
+      <li><b>색</b><span><i class="v3-sw" style="background:var(--flat)"></i>판상형 <i class="v3-sw" style="background:var(--tower)"></i>탑상형 <i class="v3-sw" style="background:var(--amen)"></i>부대시설·주변 건물 <i class="v3-sw" style="background:var(--park)"></i>공원 <i class="v3-sw" style="background:var(--river)"></i>하천</span></li>
+      <li><b>대표 세대</b><span>안마다 같은 규칙으로 세 곳을 고릅니다. ① 3층 중 동지 누적 일조가 가장 짧은 세대, ② 15층 중 대지 중심에 가장 가까운 세대, ③ 20층 이상 중 공원·하천 시야각이 가장 넓은 세대. 모형의 작은 공이 그 창이고, 초록은 일조 확보, 주황은 미확보입니다.</span></li>
+      <li><b>주변</b><span>단지 밖 건물은 평가 엔진에 있는 것(대지 중심 520m 안)만 넣었습니다. 지형은 평평하다고 봅니다.</span></li>
+    </ul>
   </section>
   <nav class="pager" aria-label="이전·다음 페이지"></nav>
 </div>
@@ -5935,6 +6391,21 @@ svg .cm-wind { stroke: var(--c-ga); stroke-width: 2; fill: none; }
     box.addEventListener("pointerout", function (e) { if (e.target.closest("[data-tip]")) tip.hidden = true; });
   });
 })();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// 3D 비교 탭을 처음 열 때만 three.js와 모형 자료를 불러옴
+let started = false;
+function go3d() {
+  if (started || location.hash !== "#view3d") return;
+  started = true;
+  import("./viewer3d/viewer3d.js").then((m) => m.start()).catch((e) => {
+    started = false;
+    document.getElementById("v3-load").textContent = "3D 모형을 불러오지 못했습니다. 새로 고침해 보세요. (" + e.message + ")";
+  });
+}
+addEventListener("hashchange", go3d);
+go3d();
 </script>
 </body>
 </html>

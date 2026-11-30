@@ -54,3 +54,40 @@ const out = [
 
 fs.writeFileSync(dest, out);
 console.log("원본 " + raw.length + "B → " + dest + " " + out.length + "B");
+
+/*
+ * 페이지가 상대 경로로 부르는 파일(배치도 PNG, 3D 비교 탭의 viewer3d/*)도 함께 옮깁니다.
+ * 아티팩트에서는 이 파일들을 따로 올려 두지만 원본 html 옆에는 없고,
+ * 캡스톤 폴더의 data/experiment_report/ 아래에 있습니다.
+ * 페이지의 src·href·import("./…")를 찾고, 옮긴 .js 안에서 다시 부르는 "폴더/파일" 문자열도 따라갑니다.
+ * renders/ 는 viewer3d.js가 HEAD로 있는지만 보고 없으면 건너뛰는 선택 파일이라 옮기지 않습니다.
+ */
+const assetRoot = process.argv[3] || path.resolve(path.dirname(src), "data", "experiment_report");
+const destDir = path.dirname(dest);
+const isRel = (p) => p && !/^(https?:|data:|mailto:|#|\/\/)/i.test(p) && !p.startsWith("/");
+const queue = [];
+for (const m of raw.matchAll(/\b(?:src|href)="([^"#?]+)"/g)) if (isRel(m[1])) queue.push(m[1]);
+for (const m of raw.matchAll(/import\(\s*["'`](\.\/[^"'`]+)["'`]/g)) queue.push(m[1]);
+const seen = new Set();
+let copied = 0, bytes = 0;
+while (queue.length) {
+  const rel = queue.shift().replace(/^\.\//, "");
+  if (seen.has(rel)) continue;
+  seen.add(rel);
+  const from = path.join(assetRoot, rel);
+  if (!fs.existsSync(from)) {
+    console.error("페이지가 부르는 파일을 찾지 못했습니다: " + rel + " (찾은 곳: " + assetRoot + ")");
+    process.exit(1);
+  }
+  const to = path.join(destDir, rel);
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
+  copied++; bytes += fs.statSync(from).size;
+  if (rel.endsWith(".js")) {
+    const js = fs.readFileSync(from, "utf8");
+    for (const m of js.matchAll(/["'`]([\w-]+\/[\w.-]+\.(?:js|json|png|jpg|svg))["'`]/g)) {
+      if (!m[1].startsWith("renders/")) queue.push(m[1]);
+    }
+  }
+}
+console.log("딸린 파일 " + copied + "개 " + (bytes / 1048576).toFixed(1) + "MB → " + destDir);

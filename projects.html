@@ -138,14 +138,14 @@
             <p class="label">No. 04 · In Progress</p>
             <h3>일조 배치 최적화 대결<br><small>(AI 에이전트 vs 다목적 유전 알고리즘)</small></h3>
             <p class="meta">2026.11 – 진행 중 · 캡스톤 디자인 2 · 개인 연구</p>
-            <p class="desc">아파트 단지 배치는 법규, 사업성, 일조·조망·바람길, 보행 동선을 한꺼번에 맞춰야 하는 문제입니다. 지금 실무와 연구에서는 Grasshopper의 Galapagos·Wallacei 같은 유전 알고리즘으로 풉니다. 이 연구는 네 기준을 점수로 바꾸는 평가 엔진을 만들고, 그 엔진을 공유하는 두 방식 — 이유를 대며 안을 고치는 AI 에이전트와 NSGA-II — 을 같은 평가 횟수(200회)로 겨루게 합니다. 실제 준공 단지의 배치도 같은 엔진으로 평가해 기준선으로 씁니다.</p>
+            <p class="desc">아파트 단지 배치는 법규, 사업성, 일조·조망·바람길, 보행 동선을 한꺼번에 맞춰야 하는 문제입니다. 지금 실무와 연구에서는 Grasshopper의 Galapagos·Wallacei 같은 유전 알고리즘으로 풉니다. 이 연구는 네 기준을 점수로 바꾸는 평가 엔진을 만들고, 그 엔진을 공유하는 두 방식 — 이유를 대며 안을 고치는 AI 에이전트와 NSGA-II — 을 같은 평가 횟수(200회)나 같은 시간으로 겨루게 합니다. 실제 준공 단지의 배치도 같은 엔진으로 평가해 기준선으로 씁니다.</p>
             <ul class="spec facts">
               <li><span class="key">Question</span><span>AI는 법규를 지키며 사업성과 쾌적성을 함께 맞춘 배치를 유전 알고리즘보다 빨리 찾는가 (RQ1–RQ5)</span></li>
               <li><span class="key">Engine</span><span>M1 법규 · M2 사업성 · M3 일조 · M4 조망 · M5 바람길 · M6 동선 — 법규는 필수 조건, 나머지는 점수로 겨루는 목표</span></li>
               <li><span class="key">Baseline</span><span>NSGA-II · 랜덤 탐색 · AI→NSGA-II 혼합 · 실제 준공 단지, 모두 같은 평가 예산</span></li>
               <li><span class="key">Measure</span><span>AI가 수정 전에 적은 득실 예측을 실제 평가와 대조해 채점 — 설명이 그럴듯한지가 아니라 맞는지를 잼</span></li>
-              <li><span class="key">Interim</span><span>라클래시 대지 시범 대결(각 평가 200회): 랜덤 탐색과 NSGA-II는 법규를 모두 지킨 안을 하나도 찾지 못했고, AI 추론 조건은 21회째에 첫 적법안 · 총 161개. 한 대지의 시범 결과일 뿐 결론은 아님</span></li>
-              <li><span class="key">Status</span><span>평가 엔진 M1–M6 완성 · 래미안 라클래시로 검증(일조는 Radiance 162,960개 판정 일치, 바람길은 OpenFOAM 12케이스 대조) · 테스트 109개 · AI 대 NSGA-II 대결 진행 중 (2026.11.25)</span></li>
+              <li><span class="key">Interim</span><span>라클래시 대지에서 대결 4차까지. 4차(사업성 99.9% 고정, 각 6시간): NSGA-II는 57,072회 평가에서 조건을 지킨 안 0개, AI 추론 조건은 3.3시간·1,400회에 1,190개를 찾았고 그중 1,169개가 엔진 기준 네 목표 모두에서 실제 배치를 앞섬. 층수를 실제 상한으로 묶은 3차에서는 실제 배치를 이기지 못함. 대지 1곳·AI 1회 결과라 결론은 아님</span></li>
+              <li><span class="key">Status</span><span>평가 엔진 M1–M6 완성 · 래미안 라클래시로 검증(일조는 Radiance 162,960개 판정 일치, 바람길은 OpenFOAM 12케이스 대조) · 테스트 109개 · 대결은 4차로 마치고 중간점검 발표본 완성 · 다음은 세대 창가 시점 3D 실사 비교 (2026.11.29)</span></li>
             </ul>
             <p class="stack"><span>Python</span><span>shapely</span><span>numpy</span><span>Anthropic SDK</span><span>NSGA-II</span></p>
             <div class="links">
