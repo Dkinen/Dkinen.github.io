@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>김동현 · 건축을 알고, AI를 다룹니다</title>
+  <meta name="description" content="전남대학교 건축공학전공 김동현. 건축기사·산업안전기사, 전국대학생 CM·시공 경진대회 혁신상. AI 에이전트와 유전 알고리즘이 아파트 단지 배치를 겨루는 연구를 하고 있습니다.">
+  <meta name="theme-color" content="#f4f2ed">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Donghyeon Kim">
+  <meta property="og:title" content="김동현 · 건축을 알고, AI를 다룹니다">
+  <meta property="og:description" content="AI 에이전트 vs 유전 알고리즘, 아파트 단지 배치 대결. 첫 화면의 배치도를 직접 움직여 보세요.">
+  <meta property="og:image" content="https://dkinen.github.io/v2/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://dkinen.github.io/v2/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315171a'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%23d0680f'/%3E%3Crect x='7' y='15' width='14' height='9' fill='%23f4f2ed'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <header class="top">
+    <nav class="wrap top-in" aria-label="주 메뉴">
+      <a class="brand" href="#top" aria-label="김동현, 맨 위로">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>김동현<span class="brand-en">Donghyeon Kim</span></span>
+      </a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="sr">메뉴</span><i></i><i></i></button>
+      <ul class="menu" id="menu">
+        <li><a href="#research">연구</a></li>
+        <li><a href="#works">작업</a></li>
+        <li><a href="#method">일하는 방식</a></li>
+        <li><a href="#record">이력</a></li>
+        <li><a href="#person">사람</a></li>
+        <li><a class="menu-cta" href="#contact">연락하기</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ 첫 화면 ============ -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">전남대학교 건축공학전공 4학년 · 2027.02 졸업 예정</p>
+          <h1>건축을 알고,<br><em>AI를 다룹니다.</em></h1>
+          <p class="lede">김동현입니다. 건축기사·산업안전기사를 따고, 현장관리 인턴을 하고, CM 경진대회에서 혁신상을 받았습니다. 지금은 <strong>AI 에이전트와 유전 알고리즘이 아파트 단지 배치를 겨루는 연구</strong>를 직접 설계하고 돌리고 있습니다.</p>
+          <div class="hero-act">
+            <a class="btn btn-ink" href="#research">연구부터 보기</a>
+            <a class="btn" href="#contact">연락하기</a>
+          </div>
+          <ul class="facts" aria-label="요약">
+            <li><b>혁신상</b><span>전국대학생 CM·시공 경진대회 2026</span></li>
+            <li><b>건축기사 · 산업안전기사</b><span>2026 취득</span></li>
+            <li><b>현장관리 인턴</b><span>제일건설 2026.01–02</span></li>
+          </ul>
+        </div>
+
+        <figure class="sunplan" data-sunplan>
+          <div class="sp-head">
+            <span class="sp-tag">직접 해 보세요</span>
+            <span class="sp-title">동지 그림자와 동 배치</span>
+          </div>
+          <canvas tabindex="0" aria-label="아파트 동 8개가 놓인 대지 배치도. 동지 오전 9시부터 오후 3시까지 그림자가 움직이고, 동을 끌어 옮기면 동별 일조시간이 다시 계산됩니다. 키보드로는 숫자 1–8로 동을 고르고 화살표로 옮깁니다."></canvas>
+          <div class="sp-hud">
+            <div class="sp-stats">
+              <div><span class="k">2시간 이상 연속 일조</span><b data-sp-pass>–</b><span class="u">동</span></div>
+              <div><span class="k">평균 연속 일조</span><b data-sp-mean>–</b></div>
+              <div><span class="k">GA 세대</span><b data-sp-gen>—</b></div>
+            </div>
+            <div class="sp-ctrl">
+              <label class="sp-time"><span class="sr">시각</span>
+                <input type="range" min="9" max="15" step="0.05" value="11.5" data-sp-time>
+                <output data-sp-time-out>11:30</output>
+              </label>
+              <button class="chip" data-sp-play aria-pressed="true">일시정지</button>
+              <button class="chip chip-sun" data-sp-run>자동 배치 (GA)</button>
+              <button class="chip" data-sp-reset>처음 배치</button>
+            </div>
+          </div>
+          <figcaption>동을 끌어 옮기거나 <b>자동 배치</b>를 누르세요. 브라우저 안에서 작은 유전 알고리즘이 동별 저층부 남측의 연속 일조를 늘리는 쪽으로 배치를 고칩니다. 광주 위도, 동지 09–15시, 층고 3m로 계산한 <b>설명용 축소 모형</b>이며, 아래 연구의 평가 엔진과는 다릅니다.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 대표 연구 ============ -->
+    <section class="sec" id="research" aria-labelledby="research-h">
+      <div class="wrap">
+        <header class="sec-head rv">
+          <p class="sheet">A-101 · 대표 연구 · 진행 중</p>
+          <h2 id="research-h">일조 배치 최적화 대결<span>AI 에이전트 vs 다목적 유전 알고리즘</span></h2>
+          <p class="sec-lede">아파트 단지 배치는 법규, 사업성, 일조·조망·바람길, 보행 동선을 한꺼번에 맞춰야 하는 문제입니다. 실무와 연구에서는 Grasshopper의 Galapagos·Wallacei 같은 유전 알고리즘으로 풉니다. 이 연구는 네 기준을 점수로 바꾸는 평가 엔진을 만들고, 그 엔진을 공유하는 두 방식 — 이유를 대며 안을 고치는 AI 에이전트와 NSGA-II — 을 같은 평가 횟수나 같은 시간으로 겨루게 합니다.</p>
+          <p class="meta-line">2026.11 – 진행 중 · 캡스톤 디자인 2 · 개인 연구</p>
+        </header>
+
+        <div class="loop rv" aria-label="연구 구조">
+          <ol class="loop-steps">
+            <li class="ai"><span class="n">01 · AI</span><b>제안</b><span>배치안과 전략, 기준별 예상 득실을 적는다</span></li>
+            <li><span class="n">02</span><b>평가 엔진 M1–M6</b><span>법규 · 사업성 · 일조 · 조망 · 바람길 · 동선</span></li>
+            <li><span class="n">03</span><b>결과</b><span>위반 목록, 기준별 점수, 지표를 겹친 배치도</span></li>
+            <li class="ai"><span class="n">04 · AI</span><b>해석</b><span>위반 원인과 득실을 판단하고 지난 예측이 맞았는지 기록</span></li>
+          </ol>
+          <p class="loop-ga"><b>NSGA-II · 랜덤 탐색 · 실제 준공 단지</b>도 같은 엔진, 같은 평가 예산으로 잰다. 법규는 필수 조건, 나머지는 점수로 겨루는 목표.</p>
+        </div>
+
+        <div class="duel rv">
+          <div class="duel-head">
+            <p class="sheet">4차 대결 · 라클래시 대지 · 사업성 99.9% 고정 · 각 6시간</p>
+            <h3>NSGA-II가 5만 번 넘게 평가해 못 찾은 적합안을,<br>AI는 1,400번 만에 1,190개 찾았습니다.</h3>
+          </div>
+          <div class="duel-grid">
+            <div class="duel-col ga">
+              <p class="who">NSGA-II</p>
+              <dl>
+                <div><dt>평가 횟수</dt><dd><span data-count="57072">57,072</span>회</dd><i class="bar" style="--v:1"></i></div>
+                <div><dt>조건을 지킨 안</dt><dd><span data-count="0">0</span>개</dd><i class="bar" style="--v:0"></i></div>
+                <div><dt>걸린 시간</dt><dd>6시간</dd></div>
+              </dl>
+            </div>
+            <div class="duel-col ai">
+              <p class="who">AI 에이전트 (추론 조건)</p>
+              <dl>
+                <div><dt>평가 횟수</dt><dd><span data-count="1400">1,400</span>회</dd><i class="bar" style="--v:.0245"></i></div>
+                <div><dt>조건을 지킨 안</dt><dd><span data-count="1190">1,190</span>개</dd><i class="bar" style="--v:1"></i></div>
+                <div><dt>걸린 시간</dt><dd>3.3시간</dd></div>
+              </dl>
+              <p class="win">그중 <b data-count="1169">1,169</b>개가 엔진 기준 네 목표 모두에서 실제 준공 배치를 앞섬</p>
+            </div>
+          </div>
+          <ul class="caveats">
+            <li><b>지는 조건도 있습니다.</b> 층수를 실제 상한으로 묶은 3차에서는 AI도 실제 배치를 이기지 못했습니다.</li>
+            <li><b>협업이 더 나았습니다.</b> 실험 A1c — AI가 1시간 동안 큰 틀을 여럿 잡고 GA(칸별 진화)로 넘기자, 같은 AI가 2시간 계속한 것보다 다양한 배치(큰 칸 7~9개 대 5개)와 탑상형 적합안(294~434개 대 188개)이 나왔습니다.</li>
+            <li><b>아직 결론이 아닙니다.</b> 대지 1곳의 결과입니다. 다음은 법규와 대지를 전국으로 넓혀 새 대지에서 다시 겨룹니다.</li>
+          </ul>
+        </div>
+
+        <div class="plans rv">
+          <p class="sheet">2차 대결 · 사업성 99% 고정 · 조건마다 평가 200회 — 같은 엔진이 그린 배치도 (주황 = 주 채광창 면)</p>
+          <div class="plans-row">
+            <figure>
+              <img src="img/plan-real.webp" alt="실제 래미안 라클래시 배치도. 7개 동, 27~34층" width="1260" height="1080" loading="lazy" decoding="async">
+              <figcaption><b>실제 라클래시</b>세대 679 · 사업성 99.98%<br>7개 동, 동 형식 7종, 27~34층</figcaption>
+            </figure>
+            <figure class="is-ai">
+              <img src="img/plan-ai_sun.webp" alt="AI 일조 우선 안(평가 #199) 배치도. 6개 동" width="1260" height="1080" loading="lazy" decoding="async">
+              <figcaption><b>AI 일조 우선 · #199</b>세대 689 · 사업성 99.2% · 일조 81.1% (실제 66.7%)<br>1열 서쪽 동을 29층으로 낮추고 그 몫을 홈 남쪽 동으로 옮김</figcaption>
+            </figure>
+            <figure class="is-ga">
+              <img src="img/plan-ga5k.webp" alt="NSGA-II 5,000회 중 가장 덜 어긴 안(평가 #3601) 배치도" width="1260" height="1080" loading="lazy" decoding="async">
+              <figcaption><b>NSGA-II 5,000회 최선 · #3601</b>세대 268 · 용적률 130% · 위반량 99<br>위반을 줄이려 동을 11~28층으로 낮춰 사업성 44%</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="research-foot rv">
+          <ul class="checks">
+            <li><span class="k">엔진</span>M1 법규 · M2 사업성 · M3 일조 · M4 조망 · M5 바람길 · M6 동선</li>
+            <li><span class="k">검증</span>일조는 Radiance와 162,960개 판정 일치, 바람길은 OpenFOAM 12케이스 대조, 테스트 109개</li>
+            <li><span class="k">채점</span>AI가 수정 전에 적은 득실 예측을 실제 평가와 대조 — 설명이 그럴듯한지가 아니라 맞는지를 잰다</li>
+          </ul>
+          <div class="links">
+            <a class="btn btn-ink" href="../sunlight-layout/" target="_blank" rel="noopener">연구 계획 · 진행 상황 ↗</a>
+            <a class="btn" href="../sunlight-layout/midterm/" target="_blank" rel="noopener">중간점검 발표자료 ↗</a>
+          </div>
+          <p class="stack"><span>Python</span><span>shapely</span><span>numpy</span><span>Anthropic SDK</span><span>NSGA-II</span><span>Radiance</span><span>OpenFOAM</span></p>
+          <p class="asof">2026.12.05 기준</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 다른 작업 ============ -->
+    <section class="sec sec-alt" id="works" aria-labelledby="works-h">
+      <div class="wrap">
+        <header class="sec-head rv">
+          <p class="sheet">A-201 · 프로젝트</p>
+          <h2 id="works-h">현장, 안전, 데이터<span>나머지 세 작업</span></h2>
+        </header>
+
+        <article class="work rv" id="datacenter">
+          <figure class="work-media">
+            <img src="img/datacenter.webp" alt="광양 동호안 데이터센터 캠퍼스 예상 조감도" width="694" height="434" loading="lazy" decoding="async">
+            <figcaption>예상 조감도 (AI 생성 이미지)</figcaption>
+          </figure>
+          <div class="work-body">
+            <p class="tag"><span class="award">혁신상</span>2026 제11회 전국대학생 CM·시공 경진대회 CM 부문</p>
+            <h3>광양 동호안 LNG 냉열 데이터센터 신축 사업</h3>
+            <p class="meta-line">2026.07 – 2026.08 · 잼민아이 CM건축사사무소 (4인)</p>
+            <p>광양 동호안 포스코 유휴부지에 300MW급 하이퍼스케일 AI 데이터센터 캠퍼스를 짓는다는 가정으로, 기획부터 운영까지 전 주기 CM 계획을 제안했습니다. LNG 기화 과정에서 바다로 버려지던 냉열과 해수를 냉각에 끌어와 목표 PUE 1.1 이하를 잡았고, 30m 이상의 초연약지반은 제강슬래그 기초 치환으로, 공기는 토목·건축·설비 3-Track 병렬 시공으로 풀었습니다.</p>
+            <ul class="kpis">
+              <li><b>300<small>MW</small></b><span>100MW × 3 · 연면적 180,000㎡</span></li>
+              <li><b>≤1.1</b><span>목표 PUE · LNG 냉열 + 해수 하이브리드 냉각</span></li>
+              <li><b>30<small>개월</small></b><span>PC 모듈러 · PMDC 동시 시공으로 10개월 단축</span></li>
+            </ul>
+            <ul class="spec">
+              <li><span class="k">사업비</span>약 2조 5,200억 원</li>
+              <li><span class="k">냉방비</span>연 1,763억 원 절감 (추정)</li>
+              <li><span class="k">금융</span>Two-SPC (PropCo · OpCo) 분리 모델 · 15년 장기 선임대</li>
+            </ul>
+            <a class="text-link" href="../files/광양 동호안 LNG 냉열 데이터센터 신축 사업.pptx" download>발표자료 (PPT, 23MB) ↓</a>
+          </div>
+        </article>
+
+        <article class="work rv" id="soc-map">
+          <figure class="work-media">
+            <img src="img/socmap.webp" alt="SOC-MAP 현장 위험구역과 안전 경로 안내 개념도" width="1024" height="617" loading="lazy" decoding="async">
+            <figcaption>위험구역(Red · Orange Zone)과 안전 경로 안내 개념도</figcaption>
+          </figure>
+          <div class="work-body">
+            <p class="tag">캡스톤 디자인 1 · 1조 김동현 · 김호성 · 서진성</p>
+            <h3>SOC-MAP<span>Safety On-site Control Map · 현장 안전 통제도</span></h3>
+            <p class="meta-line">2026.03 – 2026.07</p>
+            <p>건설장비 사고는 구두 중심의 소통과 위험구역 인지 부족에서 시작됩니다. 현장 내 건설장비의 위치와 작업 가변성을 반영해 위험도를 실시간으로 평가하고, 위험 구역을 피해 가는 최적의 경로를 안내하는 디지털 트윈 플랫폼을 만들었습니다. KOSHA 안전보건작업지침(C-48, C-105)을 근거로 5종 장비의 위험 구역을 정량화하고, 이를 Cost Map 가중치로 바꿔 경로 탐색에 반영했습니다.</p>
+            <ul class="kpis">
+              <li><b>5<small>종</small></b><span>장비 위험 구역 정량화 (KOSHA C-48, C-105)</span></li>
+              <li><b class="red">100</b><span>Red Zone 점수</span></li>
+              <li><b class="orange">70</b><span>Orange Zone 점수</span></li>
+            </ul>
+            <ul class="spec">
+              <li><span class="k">인식</span>YOLO 모델로 아파트 단지 도면의 객체 구분</li>
+              <li><span class="k">위험도</span>장비 위험성 + 환경 조건 + 통제 완화 점수</li>
+              <li><span class="k">기능</span>장비 배치 · 울타리 설치 · 환경 변수 설정 · 3D 모델링 · 안전 경로 추천</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="work rv" id="repair-cycle">
+          <figure class="work-media is-chart">
+            <img src="img/repair-km.webp" alt="승강기 기계장치 전면교체 Kaplan–Meier 생존곡선. 법령 주기 15년 이후에도 단지 다수가 교체하지 않음" width="960" height="672" loading="lazy" decoding="async">
+            <figcaption>승강기 기계장치 교체 생존곡선 (중간 분석)</figcaption>
+          </figure>
+          <div class="work-body">
+            <p class="tag"><span class="hold">중단</span>개인 연구 · 캡스톤 주제를 일조 배치 연구로 바꾸며 멈춤</p>
+            <h3>장기수선계획 수선주기의 실증적 보정<span>공동주택 유지관리 이력 데이터의 생존분석</span></h3>
+            <p class="meta-line">2026.09 – 2026.11</p>
+            <p>장기수선계획은 법령 별표의 수선주기(승강기 15년, 지붕 방수 15년, 외부 도장 5년)를 그대로 옮겨 적어 세워지지만, 이 숫자가 실제 교체 시점과 맞는지 전국 단위로 검증된 적은 거의 없습니다. 공동주택관리정보시스템의 유지관리 이력을 모으고, 아직 교체하지 않은 단지까지 "최소 이만큼은 버텼다"는 정보로 계산에 넣는 생존분석으로 부위별 실제 교체 주기를 추정했습니다.</p>
+            <div class="vs rv-bars">
+              <p class="vs-t">3개 부위 30년 수선비 시뮬레이션 (전국)</p>
+              <div class="vs-row"><span>법령 주기대로</span><i style="--v:1"></i><b>60.5조 원</b></div>
+              <div class="vs-row is-real"><span>실제 교체 패턴</span><i style="--v:.188"></i><b>11.4조 원</b></div>
+            </div>
+            <ul class="spec">
+              <li><span class="k">데이터</span>전국 1만 3천여 단지의 유지관리 이력 · 입찰결과 · 단지 기본정보</li>
+              <li><span class="k">방법</span>Kaplan–Meier · Cox 비례위험모형 (준공연도 · 세대수 · 난방방식 · 지역)</li>
+              <li><span class="k">중간 결과</span>승강기 기계장치 추정 중위 교체 약 22년 (법령 15년) · 외벽 도장 14–15년, 지붕 방수 16–23년 — 2차 결과, 확정 아님</li>
+              <li><span class="k">검증</span>‘전면교체’ 기록을 낙찰공고로 교차 검증 (사람이 라벨링한 골드셋 400건 + 새 입찰 100건 외부 채점)</li>
+            </ul>
+            <p class="stack"><span>Python</span><span>pandas</span><span>lifelines</span><span>공공데이터 API</span></p>
+            <div class="row-links">
+              <a class="text-link" href="https://github.com/Dkinen/apt-repair-cycle" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="text-link" href="../dong-os/capstone/" target="_blank" rel="noopener">연구노트 ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 일하는 방식 ============ -->
+    <section class="sec sec-ink" id="method" aria-labelledby="method-h">
+      <div class="wrap">
+        <header class="sec-head rv">
+          <p class="sheet">A-301 · 일하는 방식</p>
+          <h2 id="method-h">AI에게 맡기되,<br>믿기 전에 잽니다.<span>위 연구들에서 실제로 해 온 네 가지</span></h2>
+        </header>
+        <ol class="rules">
+          <li class="rv"><span class="n">01</span><h3>평가부터 만든다</h3><p>무엇이 좋은 배치인지를 법규·사업성·일조·조망·바람길·동선 여섯 모듈의 점수로 정의했습니다. AI도 GA도 그 엔진을 같은 예산으로만 써서, 비교가 말이 아니라 숫자로 남습니다.</p></li>
+          <li class="rv"><span class="n">02</span><h3>검증 도구와 맞춘다</h3><p>직접 만든 계산은 업계 도구와 대조합니다. 일조는 Radiance와 162,960개 판정이 일치하는지, 바람길은 OpenFOAM 12케이스와 비교했고, 테스트 109개로 묶어 둡니다.</p></li>
+          <li class="rv"><span class="n">03</span><h3>AI의 말을 채점한다</h3><p>AI는 안을 고치기 전에 기준별 득실을 예측해 적습니다. 그 예측을 실제 평가와 대조해, 설명이 그럴듯한지가 아니라 맞았는지를 셉니다.</p></li>
+          <li class="rv"><span class="n">04</span><h3>안 되는 것도 적는다</h3><p>3차 대결에서 실제 배치를 못 이긴 결과, 대지 1곳이라는 한계, 멈춘 연구까지 그대로 남깁니다. 장기수선 연구에서는 사람이 라벨링한 골드셋 400건으로 데이터부터 의심했습니다.</p></li>
+        </ol>
+        <p class="colophon rv">이 사이트도 같은 방식으로 만들었습니다. AI 코딩 에이전트(Claude Code)와 함께 설계하고, 프레임워크 없이 정적 파일만으로 만들었습니다. 첫 화면의 배치도는 그림자 계산과 유전 알고리즘까지 전부 이 페이지의 스크립트 하나로 돕니다.</p>
+      </div>
+    </section>
+
+    <!-- ============ 이력 ============ -->
+    <section class="sec" id="record" aria-labelledby="record-h">
+      <div class="wrap">
+        <header class="sec-head rv">
+          <p class="sheet">A-401 · 이력</p>
+          <h2 id="record-h">기록<span>수상 · 경력 · 자격 · 학력</span></h2>
+        </header>
+        <div class="record">
+          <div class="rec-block rv">
+            <h3>수상</h3>
+            <ol class="tl">
+              <li><time>2026.08.12</time><div><b>혁신상</b><p>제11회 전국대학생 CM·시공 경진대회 · 무영CM건축사사무소</p><a class="text-link sm" href="#datacenter">광양 동호안 LNG 냉열 데이터센터</a></div></li>
+              <li><time>2026.07.01</time><div><b>우수상</b><p>2026 건축학부 졸업작품전 · 한국건설관리학회 호남지회</p></div></li>
+              <li><time>2025.11.20</time><div><b>최우수상</b><p>한국건설관리학회 전국대학생 학술발표대회 · 경진대회 부문 (원가관리)</p></div></li>
+            </ol>
+          </div>
+          <div class="rec-block rv">
+            <h3>경력 · 활동</h3>
+            <ol class="tl">
+              <li><time>2026</time><div><b>학생회 운영부장</b><p>학생회 운영 전반을 맡고 있습니다.</p></div></li>
+              <li><time>2026.01–02</time><div><b>제일건설 인턴</b><p>현장관리 · 건설 현장에서 직접 관리 업무를 경험했습니다.</p></div></li>
+              <li><time>2023.02</time><div><b>탕후루 아르바이트 <small>(마스터)</small></b><p>시럽 온도와 코팅 두께, 둘 다 마스터했습니다.</p></div></li>
+            </ol>
+          </div>
+          <div class="rec-block rv">
+            <h3>자격</h3>
+            <ul class="certs">
+              <li><b>건축기사</b><span>한국산업인력공단 · 2026.06.12</span></li>
+              <li><b>산업안전기사</b><span>한국산업인력공단 · 2026.09.11</span></li>
+              <li><b>TOEIC Speaking IH</b><span>ETS · 2026.10.16</span></li>
+            </ul>
+            <p class="pending"><span>준비 중</span>TOEIC · 컴퓨터활용능력 1급 · 한국사 1급</p>
+            <h3 class="mt">도구</h3>
+            <p class="tools"><span>AutoCAD</span><span>Revit</span><span>Excel</span><span>Python</span><span>AI Agent</span></p>
+          </div>
+          <div class="rec-block rv">
+            <h3>학력</h3>
+            <ol class="tl">
+              <li><time>2021–2027</time><div><b>전남대학교</b><p>건축공학전공 학사 과정 · 2027년 2월 졸업 예정 <small class="aside">(2027년 8월일지도)</small></p></div></li>
+              <li><time>2018–2021</time><div><b>순천매산고등학교</b></div></li>
+              <li><time>2015–2018</time><div><b>순천향림중학교</b></div></li>
+              <li><time>2009–2015</time><div><b>순천동산초등학교</b></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 사람 ============ -->
+    <section class="sec sec-alt" id="person" aria-labelledby="person-h">
+      <div class="wrap">
+        <header class="sec-head rv">
+          <p class="sheet">A-501 · 사람</p>
+          <h2 id="person-h">도면은 정확하게,<br>위스키는 천천히.</h2>
+        </header>
+        <div class="person">
+          <figure class="portrait rv">
+            <img src="img/profile.webp" alt="김동현 사진. 패딩을 입고 담요를 덮은 채 잠들어 있다" width="600" height="800" loading="lazy" decoding="async">
+            <figcaption>증명사진.jpg — 굳건함의 증거</figcaption>
+          </figure>
+          <div class="person-text">
+            <div class="rv">
+              <h3>왜 건축인가</h3>
+              <p>행복하고 편안한 집을 지어주는 사람이 되고 싶었습니다. 그래서 건축공학을 골랐습니다. 누군가 하루를 마치고 돌아와 "역시 집이 최고야"라고 말하는 그 순간, 그 공간의 뼈대를 세운 사람이 저였으면 합니다.</p>
+              <p>이것저것 잘하는 건 타고났고, 꾸준한 건 노력했고, 쉽게 흔들리지 않는 건 성격입니다. 셋 다 갖춘 사람은 생각보다 드뭅니다.</p>
+            </div>
+            <ul class="blend rv">
+              <li><b>다재다능</b><span>뭘 맡겨도 평균 이상은 합니다. 보통은 그 이상이고요.</span></li>
+              <li><b>성실함</b><span>재능은 거들 뿐, 결과는 결국 꾸준함이 만듭니다.</span></li>
+              <li><b>굳건함</b><span>잘 지은 기초처럼, 웬만한 일에는 흔들리지 않습니다.</span></li>
+            </ul>
+            <div class="goals rv">
+              <h3>목표</h3>
+              <p><span class="k">Career</span>대기업 건축 현장 매니저. 수백 명이 움직이는 현장을 흔들림 없이 끌고 가는 사람.</p>
+              <p><span class="k">Life</span>풍족하게, 여유롭게, 하고 싶은 건 다 하면서 사는 사람. 물론, 좋은 위스키 한 잔과 함께.</p>
+            </div>
+          </div>
+        </div>
+
+        <ul class="likes rv" aria-label="진심인 것들">
+          <li><span class="n">I</span><b>건축</b><p>도면 한 장으로 현장을 움직이는 일. 선 하나에도 이유가 있고, 그 이유는 대체로 제가 압니다.</p></li>
+          <li><span class="n">II</span><b>위스키</b><p>캠벨타운부터 아일라까지. 라벨만 봐도 맛이 대충 그려지는 편입니다.</p></li>
+          <li><span class="n">III</span><b>수영</b><p>물에서는 조용히 빠릅니다. 옆 레인이 먼저 의식하더군요.</p></li>
+        </ul>
+
+        <div class="play rv">
+          <a class="play-os" href="../dong-os/" target="_blank" rel="noopener">
+            <img src="img/dong-os.webp" alt="DONG OS 98 바탕화면. 프로젝트, 공부, 게임 아이콘이 놓여 있다" width="900" height="473" loading="lazy" decoding="async">
+            <span class="play-cap"><b>DONG OS 98</b>김동현의 운영체제. 전공 필기 CBT, 면접 연습기, 안전사고 찾기, 일기장까지. 쓸데없이 진지합니다. ↗</span>
+          </a>
+          <ul class="play-list">
+            <li><a href="../dong-os/hoops/" target="_blank" rel="noopener"><b>The Basketball 00</b><span>농구 게임 · Unity WebGL ↗</span></a></li>
+            <li><a href="../dong-os/chronicle/" target="_blank" rel="noopener"><b>크로니클 워즈</b><span>Unity WebGL ↗</span></a></li>
+            <li><a href="../index.html"><b>이전 홈페이지 · Heritage</b><span>위스키 라벨 같은 고급 버전 →</span></a></li>
+            <li><a href="../why-not/index.html"><b>Why Not? Edition</b><span>열정 버전 →</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 연락 ============ -->
+    <section class="contact" id="contact" aria-labelledby="contact-h">
+      <div class="wrap">
+        <p class="sheet">A-601 · 연락</p>
+        <h2 id="contact-h">Why not?<span>— Russell Westbrook. 왜 안 돼? 일단 부딪혀 봅니다.</span></h2>
+        <div class="contact-grid">
+          <div class="mail">
+            <a href="mailto:kimdonghyun4180@gmail.com">kimdonghyun4180@gmail.com</a>
+            <button class="chip chip-light" data-copy="kimdonghyun4180@gmail.com">주소 복사</button>
+          </div>
+          <ul>
+            <li><span class="k">전화</span><a href="tel:010-4180-5088">010-4180-5088</a></li>
+            <li><span class="k">GitHub</span><a href="https://github.com/Dkinen" target="_blank" rel="noopener">github.com/Dkinen</a></li>
+            <li><span class="k">위치</span><span>전남대학교 건축공학전공, 광주</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="titleblock">
+    <div class="wrap tb">
+      <div><span class="k">프로젝트</span>Donghyeon Kim — Portfolio</div>
+      <div><span class="k">작성</span>김동현 · with Claude Code</div>
+      <div><span class="k">도면</span>A-000 – A-601</div>
+      <div><span class="k">개정</span>2026.12.05</div>
+      <div><span class="k">축척</span>1 : 1</div>
+      <div class="toast">Slàinte mhath</div>
+    </div>
+    <p class="wrap copy">&copy; <span data-year>2026</span> Donghyeon Kim</p>
+  </footer>
+
+  <div class="toast-msg" role="status" aria-live="polite"></div>
+  <script src="js/site.js" defer></script>
+  <script src="js/sunplan.js" defer></script>
+</body>
+</html>
