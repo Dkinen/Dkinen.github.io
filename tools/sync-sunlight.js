@@ -8,7 +8,9 @@
  * quirks mode에서는 hidden 속성이 먹지 않아 12개 페이지가 한꺼번에 보입니다.
  * 그래서 여기서 표준 문서 틀을 입혀 저장합니다.
  *
- * 사용법: node tools/sync-sunlight.js [원본경로]
+ * 사용법: node tools/sync-sunlight.js [원본경로] [딸린 파일 폴더]
+ *   원본경로는 캡스톤 폴더의 조각 html이나, claude.ai 아티팩트에서 받은 index.html(틀 포함) 둘 다 됩니다.
+ *   딸린 파일 폴더 기본값: 원본 옆의 data/experiment_report/
  */
 const fs = require("fs");
 const path = require("path");
@@ -17,10 +19,17 @@ const root = path.resolve(__dirname, "..");
 const src = process.argv[2] || path.resolve(root, "../캡스톤/일조 배치 최적화 대결.html");
 const dest = path.join(root, "sunlight-layout", "index.html");
 
-const raw = fs.readFileSync(src, "utf8");
+let raw = fs.readFileSync(src, "utf8");
 if (/<!doctype/i.test(raw)) {
-  console.error("원본에 이미 doctype이 있습니다. 이 스크립트를 손봐야 합니다: " + src);
-  process.exit(1);
+  // claude.ai에서 받은 아티팩트 index.html은 claude.ai가 씌운 틀(<!doctype>…<body>)에 원본 조각이 들어 있습니다.
+  // 그 틀을 벗겨 원본 조각만 꺼내 씁니다.
+  const b = raw.search(/<body[^>]*>/i), e = raw.lastIndexOf("</body>");
+  const inner = b < 0 || e < 0 ? "" : raw.slice(raw.indexOf(">", b) + 1, e);
+  if (/<!doctype|<\/?(html|head|body)\b/i.test(inner) || !/<title>/i.test(inner)) {
+    console.error("doctype이 있는데 claude.ai 아티팩트 틀 모양이 아닙니다. 이 스크립트를 손봐야 합니다: " + src);
+    process.exit(1);
+  }
+  raw = inner.trim() + "\n";
 }
 const marker = '<div class="shell">';
 const cut = raw.indexOf(marker);
