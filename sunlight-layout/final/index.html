@@ -446,6 +446,50 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 .bk-cmp b { grid-row: span 2; font-size: 64px; font-weight: 800; color: var(--ai); line-height: 1; }
 .bk-cmp b.no { color: var(--no); } .bk-cmp b.ga { color: var(--ga); }
 .bk-cmp small { font-size: 21px; color: var(--muted); }
+
+/* ---------- 2 연구 배경 */
+.s-bg { display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr) 72px minmax(0, 1fr); align-items: stretch; height: 100%; padding-bottom: 32px; }
+.bgc { background: var(--tint); border-radius: 22px; padding: 26px 32px 28px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 16px; min-height: 0; }
+.bgc .k { font-size: 24px; font-weight: 800; color: var(--muted); }
+.bgc > svg { width: 100%; height: 100%; min-height: 0; }
+.bgc h3 { font-size: 38px; line-height: 1.22; font-weight: 800; letter-spacing: -0.03em; }
+.bgc ul { display: grid; gap: 4px; font-size: 25px; font-weight: 600; color: var(--muted); }
+.bgc.q { background: var(--ink); color: #fff; }
+.bgc.q .k { color: var(--ai-soft); }
+.bgc.q ul { color: #cbd5e1; }
+
+/* ---------- 15 의의와 한계 */
+.s-sig { display: grid; grid-template-columns: minmax(0, 1fr) 560px; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); gap: 18px 56px; height: 100%; padding-bottom: 32px; }
+.s-sig h3 { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 800; }
+.s-sig h3 .ico { stroke-width: 2.4; }
+.s-sig h3.pro { color: var(--ok); } .s-sig h3.con { color: var(--no); }
+.s-sig .cell { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; min-height: 0; }
+.s-sig .q { font-size: 26px; font-weight: 800; display: flex; align-items: baseline; gap: 18px; }
+.s-sig .q span { font-size: 24px; font-weight: 600; color: var(--muted); }
+.s-sig .flow { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; }
+.s-sig .flow > div { border-radius: 18px; background: var(--tint); display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 8px; }
+.s-sig .flow .ico { width: 56px; height: 56px; margin-bottom: 6px; }
+.s-sig .flow b { font-size: 32px; font-weight: 800; line-height: 1.2; }
+.s-sig .flow span { font-size: 24px; font-weight: 600; color: var(--ink-2); }
+.s-sig .flow .a { background: var(--ai-bg); color: var(--ai); }
+.s-sig .flow .g { background: var(--ga-bg); color: var(--ga); }
+.s-sig .flow .d { background: var(--ink); color: #fff; } .s-sig .flow .d span { color: #cbd5e1; }
+.s-sig .flow i { align-self: center; justify-self: center; width: 16px; height: 16px; border-top: 4px solid var(--faint); border-right: 4px solid var(--faint); transform: rotate(45deg) translate(-3px, 3px); }
+.s-sig .good { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.s-sig .good > div { border-top: 6px solid var(--ok); background: var(--tint); border-radius: 0 0 18px 18px; padding: 22px 26px; display: grid; align-content: center; gap: 12px; }
+.s-sig .good b { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.s-sig .good span { font-size: 25px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+.s-sig .scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; }
+.s-sig .scope > div { background: var(--tint); border-radius: 16px; padding: 8px 24px; display: grid; align-content: center; }
+.s-sig .scope b { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+.s-sig .scope span { font-size: 23px; font-weight: 600; color: var(--muted); }
+.s-sig .real { display: grid; grid-template-rows: minmax(0, 1fr) auto; border: 2px solid var(--no); border-radius: 18px; overflow: hidden; }
+.s-sig .two { display: grid; grid-template-columns: 1fr 1fr; }
+.s-sig .two > div { display: grid; place-content: center; justify-items: center; gap: 4px; }
+.s-sig .two .ico { width: 52px; height: 52px; }
+.s-sig .two b { font-size: 30px; font-weight: 800; }
+.s-sig .real p { font-size: 24px; font-weight: 600; color: var(--ink-2); background: var(--no-bg); padding: 14px 20px 16px; text-align: center; line-height: 1.4; }
+.s-sig .real strong { display: block; font-size: 32px; font-weight: 800; color: var(--no); letter-spacing: -0.02em; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -481,8 +525,60 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
   </aside>
 </section>
 
+<!-- 2 연구 배경 ─────────────────────────────── -->
+<section class="slide" data-time="25" data-sec="1" data-title="연구 배경" aria-label="2. 연구 배경" hidden>
+  <header class="hd"><div class="kick"><b>01</b> 서론</div><h2>연구 배경</h2></header>
+  <div class="body s-bg">
+    <div class="bgc rv" data-dt="bg-problem">
+      <div class="k">문제</div>
+      <svg viewBox="0 0 460 300" role="img" aria-label="라클래시 배치도를 법규, 사업성, 일조, 조망, 바람길, 동선 여섯 기준이 둘러싼 그림">
+        <path d="M104 48 L230 150 L356 48 M104 150 H356 M104 252 L230 150 L356 252" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <g id="bg-plan"></g>
+        <g fill="#fff" stroke="#0f172a" stroke-width="2.5"><rect x="2" y="22" width="108" height="52" rx="12"/><rect x="2" y="124" width="108" height="52" rx="12"/><rect x="2" y="226" width="108" height="52" rx="12"/><rect x="350" y="22" width="108" height="52" rx="12"/><rect x="350" y="124" width="108" height="52" rx="12"/><rect x="350" y="226" width="108" height="52" rx="12"/></g>
+        <g text-anchor="middle" style="font-size:26px;font-weight:800;fill:#0f172a"><text x="56" y="57">법규</text><text x="56" y="159">일조</text><text x="56" y="261">바람길</text><text x="404" y="57">사업성</text><text x="404" y="159">조망</text><text x="404" y="261">동선</text></g>
+      </svg>
+      <h3>여섯 기준을 한꺼번에<br>맞춰야 한다</h3>
+      <ul><li>기준마다 따로 계산한다</li><li>사람이 득실을 따진다</li><li>초기 검토에 시간이 많이 든다</li></ul>
+    </div>
+    <div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></div>
+    <div class="bgc rv" style="--i:2" data-dt="bg-ga">
+      <div class="k">지금 방식</div>
+      <svg viewBox="0 0 460 300" role="img" aria-label="무작위 배치안 여러 개가 벌점 48.4라는 숫자 하나로 돌아오는 그림">
+        <g id="bg-pop"></g>
+        <path d="M230 128 V166 M220 156 L230 168 L240 156" fill="none" stroke="#1d4e89" stroke-width="3"/>
+        <rect x="60" y="178" width="340" height="110" rx="16" fill="#e6eef8" stroke="#1d4e89" stroke-width="2.5"/>
+        <text x="100" y="247" style="font-size:28px;font-weight:700;fill:#1d4e89">벌점</text>
+        <text x="360" y="256" text-anchor="end" style="font-size:68px;font-weight:800;fill:#1d4e89;letter-spacing:-2px">48.4</text>
+      </svg>
+      <h3>유전 알고리즘(GA)에<br>맡긴다</h3>
+      <ul><li>수천 번 평가해야 한다</li><li>위반을 벌점 하나로만 받는다</li><li>왜 그 안인지 남지 않는다</li></ul>
+    </div>
+    <div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></div>
+    <div class="bgc q rv" style="--i:4" data-dt="bg-ai">
+      <div class="k">질문</div>
+      <svg viewBox="0 0 460 300" role="img" aria-label="105동과 106동 사이가 16.9m 부족하다는 위반 메시지를 읽고 동을 옮기는 그림">
+        <defs><marker id="bg-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f4c48f"/></marker></defs>
+        <path d="M30 4 H430 a16 16 0 0 1 16 16 V92 a16 16 0 0 1 -16 16 H250 L230 130 L210 108 H30 a16 16 0 0 1 -16 -16 V20 a16 16 0 0 1 16 -16 Z" fill="#fdf1e2"/>
+        <text x="230" y="46" text-anchor="middle" style="font-size:26px;font-weight:700;fill:#8a4005">105동 ↔ 106동</text>
+        <text x="230" y="88" text-anchor="middle" style="font-size:34px;font-weight:800;fill:#b45309">16.9m 부족</text>
+        <rect x="70" y="170" width="70" height="112" rx="6" fill="#7f9cc4"/><rect x="240" y="170" width="70" height="112" rx="6" fill="none" stroke="#7f9cc4" stroke-width="2.5" stroke-dasharray="8 6"/><rect x="336" y="170" width="70" height="112" rx="6" fill="#b45309"/>
+        <path d="M258 226 H326" stroke="#f4c48f" stroke-width="4" marker-end="url(#bg-m)"/>
+        <path d="M146 226 H232" stroke="#cbd5e1" stroke-width="2.5" marker-start="url(#bg-m)" marker-end="url(#bg-m)"/>
+      </svg>
+      <h3>읽고 고치는 AI는<br>GA보다 나은가?</h3>
+      <ul><li>AI는 위반과 배치도를 읽는다</li><li>이유를 대며 고친다</li><li>같은 평가 엔진에서 GA와 겨룬다</li></ul>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">그림 예: 4차 AI 첫 평가안의 위반량과 위반 메시지 · GA 도구 예: Grasshopper Galapagos, Wallacei</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>연구 배경입니다. 단지 배치는 법규, 사업성, 일조 등 여러 기준을 한꺼번에 맞춰야 해서 초기 검토에 시간이 많이 듭니다.</p>
+    <p>지금 쓰는 유전 알고리즘 도구는 수천 번 평가해야 하고, 왜 그 안인지 이유가 남지 않습니다. 그래서 위반을 읽고 고치는 AI가 더 나은지 겨뤄 봤습니다.</p>
+    <p class="stage-dir">질문 대비 · 누르면 열림: 문제 · 지금 방식 · 질문 칸 각각</p>
+  </aside>
+</section>
+
 <!-- 2 비교 설계 (중간점검 2쪽을 v2 틀로) ─────────────────────────────── -->
-<section class="slide" data-time="25" data-sec="1" data-title="세 탐색 방식, 같은 평가 기준" aria-label="2. 세 탐색 방식, 같은 평가 기준" hidden>
+<section class="slide" data-time="25" data-sec="1" data-title="세 탐색 방식, 같은 평가 기준" aria-label="3. 세 탐색 방식, 같은 평가 기준" hidden>
   <header class="hd"><div class="kick"><b>01</b> 연구 방법</div><h2>세 탐색 방식, 같은 평가 기준</h2></header>
   <div class="body s-cmp">
     <svg class="rv" viewBox="0 0 1680 640" role="img" aria-label="랜덤, NSGA-II, AI-추론이 낸 배치안을 같은 평가 엔진이 채점하고, 법규 통과와 네 점수를 실제 라클래시와 비교한다. 점수와 위반 메시지는 다음 안을 만드는 데 되돌아간다.">
@@ -537,8 +633,8 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
   </aside>
 </section>
 
-<!-- 3 평가 엔진 ─────────────────────────────── -->
-<section class="slide" data-time="35" data-sec="1" data-title="평가 방식과 6개 평가 항목" aria-label="3. 평가 방식과 6개 평가 항목" hidden>
+<!-- 4 평가 엔진 ─────────────────────────────── -->
+<section class="slide" data-time="35" data-sec="1" data-title="평가 방식과 6개 평가 항목" aria-label="4. 평가 방식과 6개 평가 항목" hidden>
   <header class="hd"><div class="kick"><b>01</b> 평가 엔진</div><h2>평가 방식과 6개 평가 항목</h2></header>
   <div class="body s-eng">
     <ul class="inl">
@@ -574,7 +670,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 3 실제 단지 대조 ─────────────────────────────── -->
-<section class="slide" data-time="35" data-sec="1" data-title="실제 단지로 엔진 검증" aria-label="4. 실제 단지로 엔진 검증" hidden>
+<section class="slide" data-time="35" data-sec="1" data-title="실제 단지로 엔진 검증" aria-label="5. 실제 단지로 엔진 검증" hidden>
   <header class="hd"><div class="kick"><b>01</b> 평가 엔진</div><h2>실제 단지로 엔진 검증</h2></header>
   <div class="body s-chk">
     <figure class="rv" data-dt="real7">
@@ -602,7 +698,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 4 대결 규칙 ─────────────────────────────── -->
-<section class="slide" data-time="25" data-sec="2" data-title="1~4차 대결 규칙" aria-label="5. 1~4차 대결 규칙" hidden>
+<section class="slide" data-time="25" data-sec="2" data-title="1~4차 대결 규칙" aria-label="6. 1~4차 대결 규칙" hidden>
   <header class="hd"><div class="kick"><b>02</b> 1~4차 대결</div><h2>1~4차 대결 규칙</h2></header>
   <div class="body s-rule">
     <div class="stairs" data-dt="rounds">
@@ -630,7 +726,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 5 대결 결과 ─────────────────────────────── -->
-<section class="slide" data-time="40" data-sec="2" data-title="1~4차 대결 결과" aria-label="6. 1~4차 대결 결과" hidden>
+<section class="slide" data-time="40" data-sec="2" data-title="1~4차 대결 결과" aria-label="7. 1~4차 대결 결과" hidden>
   <header class="hd"><div class="kick"><b>02</b> 1~4차 대결</div><h2>1~4차 대결 결과</h2></header>
   <div class="body s-grid">
     <div class="mx" id="mx" data-dt="res-table" role="table" aria-label="차수별 방법별 적합안 수">
@@ -650,7 +746,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 6 4차 ─────────────────────────────── -->
-<section class="slide" data-time="30" data-sec="2" data-title="4차 대결: 방식별 6시간 탐색" aria-label="7. 4차 대결: 방식별 6시간 탐색" hidden>
+<section class="slide" data-time="30" data-sec="2" data-title="4차 대결: 방식별 6시간 탐색" aria-label="8. 4차 대결: 방식별 6시간 탐색" hidden>
   <header class="hd"><div class="kick"><b>02</b> 1~4차 대결 · 4차</div><h2>4차 대결: 방식별 6시간 탐색</h2></header>
   <div class="body s-r4">
     <svg id="r4-time" class="rv" data-dt="question" width="1060" height="600" viewBox="0 0 1060 600" role="img" aria-label="실제로 돈 시간에 따른 하이퍼볼륨과 최소 위반량"></svg>
@@ -668,7 +764,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 7 3D ─────────────────────────────── -->
-<section class="slide" data-time="25" data-sec="2" data-title="실제 단지와 AI 안의 3D 비교" aria-label="8. 실제 단지와 AI 안의 3D 비교" hidden>
+<section class="slide" data-time="25" data-sec="2" data-title="실제 단지와 AI 안의 3D 비교" aria-label="9. 실제 단지와 AI 안의 3D 비교" hidden>
   <header class="hd"><div class="kick"><b>02</b> 1~4차 대결 · 3D</div><h2>실제 단지와 AI 안의 3D 비교</h2></header>
   <div class="body s10 v3" id="v3">
     <div class="v3-stage" id="v3-stage">
@@ -711,7 +807,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 8 AI 방식 ─────────────────────────────── -->
-<section class="slide" data-time="45" data-sec="3" data-title="AI가 배치안을 찾는 과정" aria-label="9. AI가 배치안을 찾는 과정" hidden>
+<section class="slide" data-time="45" data-sec="3" data-title="AI가 배치안을 찾는 과정" aria-label="10. AI가 배치안을 찾는 과정" hidden>
   <header class="hd"><div class="kick"><b>03</b> AI-추론 단독</div><h2>AI가 배치안을 찾는 과정</h2></header>
   <div class="body s-loop">
     <svg id="loop" class="rv" data-dt="turn" viewBox="0 0 720 680" role="img" aria-label="한 회차의 흐름: 제안, 엔진 평가, 읽기, 판단을 반복. 4차에서 280회"></svg>
@@ -733,7 +829,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 9 AI 단독 장단점 ─────────────────────────────── -->
-<section class="slide" data-time="40" data-sec="3" data-title="AI 단독 사용의 장점과 한계" aria-label="10. AI 단독 사용의 장점과 한계" hidden>
+<section class="slide" data-time="40" data-sec="3" data-title="AI 단독 사용의 장점과 한계" aria-label="11. AI 단독 사용의 장점과 한계" hidden>
   <header class="hd"><div class="kick"><b>03</b> AI-추론 단독</div><h2>AI 단독 사용의 장점과 한계</h2></header>
   <div class="body s-pc">
     <div class="pcol pro">
@@ -758,7 +854,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 10 AI + GA ─────────────────────────────── -->
-<section class="slide" data-time="50" data-sec="4" data-title="AI와 GA 결합 실험 (A1 · A1b · A1c)" aria-label="11. AI와 GA 결합 실험 (A1 · A1b · A1c)" hidden>
+<section class="slide" data-time="50" data-sec="4" data-title="AI와 GA 결합 실험 (A1 · A1b · A1c)" aria-label="12. AI와 GA 결합 실험 (A1 · A1b · A1c)" hidden>
   <header class="hd"><div class="kick"><b>04</b> AI + GA</div><h2>AI와 GA 결합 실험 (A1 · A1b · A1c)</h2></header>
   <div class="body s-hy">
     <div class="ladder">
@@ -792,7 +888,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 <!-- 12 AI+GA 3D 비교 (v3 10장 캡처에서 뚜렷하게 다른 것만) ─────────────────────────────── -->
-<section class="slide" data-time="25" data-sec="4" data-title="AI 단독과 AI + GA의 3D 비교" aria-label="12. AI 단독과 AI + GA의 3D 비교" hidden>
+<section class="slide" data-time="25" data-sec="4" data-title="AI 단독과 AI + GA의 3D 비교" aria-label="13. AI 단독과 AI + GA의 3D 비교" hidden>
   <header class="hd"><div class="kick"><b>04</b> AI + GA · 3D</div><h2>AI 단독과 AI + GA의 3D 비교</h2></header>
   <div class="body s-g3">
     <div class="grp rv">
@@ -821,8 +917,8 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
   </aside>
 </section>
 
-<!-- 13 결론 ─────────────────────────────── -->
-<section class="slide" data-time="30" data-sec="5" data-title="결론: AI + GA 방식 선택" aria-label="13. 결론: AI + GA 방식 선택" hidden>
+<!-- 14 결론 ─────────────────────────────── -->
+<section class="slide" data-time="30" data-sec="5" data-title="결론: AI + GA 방식 선택" aria-label="14. 결론: AI + GA 방식 선택" hidden>
   <header class="hd"><div class="kick"><b>05</b> 결론</div><h2>결론: AI + GA 방식 선택</h2></header>
   <div class="body s-end">
     <p class="quote rv" data-dt="concl">1~4차 대결을 했고, AI추론만 사용할 경우의 장단점과 GA를 같이 사용하는 경우 장점이 있기에 AI+GA를 사용하는게 좋다고 판단했다.</p>
@@ -842,18 +938,70 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
         <ul><li><div><b>AI</b> 영역 찾기 · 점수 다듬기</div></li><li><div><b class="g">GA</b> 영역 넓히기</div></li></ul>
       </div>
     </div>
-    <div class="lim rv" style="--i:6">한계<span class="tag" data-dt="nw1">대지 1곳</span><span class="tag" data-dt="first7">AI 실행 조건마다 1회</span><span class="tag" data-dt="ga6h">GA 시드 1~3</span><span class="tag" data-dt="notseen">엔진이 보는 기준만</span></div>
   </div>
   <footer class="ft"><span class="src">근거: 1~4차 대결, A1·A1b·A1c 보고</span><span class="pg"></span><span class="navpad"></span></footer>
   <aside class="slide-note">
     <p>결론입니다. 1~4차 대결을 했고, AI추론만 사용할 경우의 장단점과 GA를 같이 사용하는 경우 장점이 있기에 AI+GA를 사용하는 게 좋다고 판단했습니다.</p>
-    <p>AI는 영역을 찾고 다듬고, GA는 넓힙니다. 다만 대지 한 곳, 조건마다 AI 한 번의 결과이고, 엔진이 보는 기준만으로 판단했습니다.</p>
-    <p class="stage-dir">질문 대비 · 누르면 열림: 결론 문장 → 이른 길 · 한계 태그 각각</p>
+    <p>AI는 영역을 찾고 다듬고, GA는 넓힙니다.</p>
+    <p class="stage-dir">질문 대비 · 누르면 열림: 결론 문장 → 이른 길</p>
   </aside>
 </section>
 
-<!-- 12 다음 ─────────────────────────────── -->
-<section class="slide" data-time="20" data-sec="5" data-title="향후 계획: 전국 대지로 확장" aria-label="14. 향후 계획: 전국 대지로 확장" hidden>
+<!-- 15 의의와 한계 ─────────────────────────────── -->
+<section class="slide" data-time="30" data-sec="5" data-title="프로젝트의 의의와 한계" aria-label="15. 프로젝트의 의의와 한계" hidden>
+  <header class="hd"><div class="kick"><b>05</b> 결론</div><h2>프로젝트의 의의와 한계</h2></header>
+  <div class="body s-sig">
+    <h3 class="pro rv"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>의의</h3>
+    <h3 class="con rv" style="--i:4"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12"/></svg>한계</h3>
+
+    <div class="cell rv" style="--i:1">
+      <div class="q">어떻게 쓰나<span>계획 초기에 참고안을 만드는 도구로 쓴다</span></div>
+      <div class="flow">
+        <div data-dt="in-site"><svg class="ico" viewBox="0 0 24 24"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg><b>대지 · 조건</b><span>넣는다</span></div>
+        <i aria-hidden="true"></i>
+        <div class="a" data-dt="sig-pass"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><b>AI</b><span>적합안을 찾는다</span></div>
+        <i aria-hidden="true"></i>
+        <div class="g" data-dt="a1c"><svg class="ico" viewBox="0 0 24 24"><path d="M12 12 5 5M12 12l7-7M12 12l-7 7M12 12l7 7"/><path d="M5 9V5h4M15 5h4v4M5 15v4h4M15 19h4v-4"/></svg><b>GA</b><span>유형을 넓힌다</span></div>
+        <i aria-hidden="true"></i>
+        <div class="d" data-dt="sig-pref"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b>설계자</b><span>골라서 설계한다</span></div>
+      </div>
+    </div>
+    <div class="cell rv" style="--i:5">
+      <div class="q">연구 범위</div>
+      <div class="scope">
+        <div data-dt="nw1"><b>1곳</b><span>대지</span></div>
+        <div data-dt="first7"><b>1회</b><span>조건마다 AI 실행</span></div>
+        <div data-dt="ga6h"><b>1~3</b><span>GA 시드 수</span></div>
+        <div data-dt="notseen"><b>6개</b><span>엔진이 보는 기준</span></div>
+      </div>
+    </div>
+
+    <div class="cell rv" style="--i:2">
+      <div class="q">무엇이 좋은가</div>
+      <div class="good">
+        <div data-dt="sig-pass"><b>통과한 안부터</b><span>법규와 사업성을 통과한<br>안만 놓고 검토한다</span></div>
+        <div data-dt="a1c-score"><b>유형 7~9가지</b><span>서로 다른 배치를<br>한 번에 비교한다</span></div>
+        <div data-dt="turn"><b>판단 이유 기록</b><span>AI가 남긴 판단을<br>설명 근거로 쓴다</span></div>
+      </div>
+    </div>
+    <div class="cell rv" style="--i:6">
+      <div class="q">실제 적용</div>
+      <div class="real">
+        <div class="two"><div data-dt="sig-soil"><svg class="ico" viewBox="0 0 24 24"><path d="M2 19 9 7l4 6 3-4 6 10z"/></svg><b>지반 · 지형</b></div><div data-dt="sig-pref"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.8 2.9-6 6.5-6s6.5 2.2 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.5 0 4 1.7 4 4.5"/></svg><b>사람의 선호</b></div></div>
+        <p data-dt="notseen">등 여러 가지가 더 반영되어야 한다<strong>지금은 참고용으로만 쓸 수 있다</strong></p>
+      </div>
+    </div>
+  </div>
+  <footer class="ft"><span class="src">근거: 1~4차 대결, A1c 보고(AI 1시간 + GA 1시간) · 엔진은 대지를 평지로 본다</span><span class="pg"></span><span class="navpad"></span></footer>
+  <aside class="slide-note">
+    <p>이 연구는 계획 초기에 참고안을 만드는 도구로 쓸 수 있습니다. 법규와 사업성을 통과한 여러 유형을 비교하고, AI의 판단 기록을 설명 근거로 쓸 수 있습니다.</p>
+    <p>한계는 대지 한 곳, 조건마다 AI 한 번의 결과라는 점입니다. 실제로 쓰려면 지반이나 사람의 선호 등 여러 가지가 더 반영되어야 해서, 지금은 참고용으로만 쓸 수 있습니다.</p>
+    <p class="stage-dir">질문 대비 · 누르면 열림: 흐름 네 칸 · 좋은 점 세 칸 · 연구 범위 네 칸 · 지반·지형 · 사람의 선호</p>
+  </aside>
+</section>
+
+<!-- 16 다음 ─────────────────────────────── -->
+<section class="slide" data-time="20" data-sec="5" data-title="향후 계획: 전국 대지로 확장" aria-label="16. 향후 계획: 전국 대지로 확장" hidden>
   <header class="hd"><div class="kick"><b>05</b> 발전 계획</div><h2>향후 계획: 전국 대지로 확장</h2></header>
   <div class="body s-next">
     <div class="pipe">
@@ -879,7 +1027,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
 </section>
 
 
-<!-- ═══════════ 예비 슬라이드: 14장 뒤에 숨김. B를 누르면 목차, 숫자 1~5로 바로 감 ═══════════ -->
+<!-- ═══════════ 예비 슬라이드: 16장 뒤에 숨김. B를 누르면 목차, 숫자 1~5로 바로 감 ═══════════ -->
 <section class="slide bk bk-idx" data-time="0" data-sec="예비" data-title="예상 질문 목록" aria-label="예비 슬라이드 목차" hidden>
   <header class="hd"><div class="kick"><b>예비</b> 질문 답변용</div><h2>예상 질문 목록</h2></header>
   <div class="body">
@@ -1701,7 +1849,7 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
     g += '<path d="M20 ' + gy(0) + " L880 " + gy(860) + ' L880 560 L20 560Z" fill="#e7ded0"/>';
     [[120, 60], [470, 60]].forEach(function (b) { var y = gy(b[0] + 60); g += R(b[0], y - 260, b[1] * 2, 260 + (gy(b[0]) - y), C.flat, null, 4); });
     g += L(110, gy(110), 110, gy(110) - 290, C.no, 3, "8 6") + T(118, gy(110) - 300, "높이는 어디서 재나?", st(21, 800, C.no));
-    g += T(30, 40, "경사 대지: 지반 높이에 따라 높이·사선 기준점이 달라짐", st(22, 800, C.mut));
+    g += T(30, 22, "경사 대지: 지반 높이에 따라 높이·사선 기준점이 달라짐", st(22, 800, C.mut));
     return svg(900, 580, g);
   };
   F.chain = function () {
@@ -1725,7 +1873,62 @@ svg [data-dt]:hover, svg .hot-on [data-dt] { outline: none; }
   var RP = { "p-b3": ["AI 단독 · 6동 · 판상 · 2열", "AI 2시간 #389", [1.0, 0.842, 0.306, 0.41, 0.359], "105·105·105·107·107·107형 · 21~34층"], "p-b0": ["AI 단독 · 6동 · 탑상 1 · 2열", "AI 2시간 #399", [1.0, 0.751, 0.272, 0.41, 0.418], "104(탑상)·105×3·107×2 · 18~34층"],
     "p-q7": ["AI+GA · 5동 · 판상 · 2열", "시드 3 #6165", [1.0, 0.77, 0.27, 0.43, 0.275], "105×3·106·107 · 32~34층"], "p-q8": ["AI+GA · 6동 · 판상 · 3열", "시드 1 #9045", [1.0, 0.733, 0.24, 0.414, 0.237], "102·105×3·106×2 · 17~34층"],
     "p-q6": ["AI+GA · 7동 · 판상 · 3열", "시드 2 #4093", [1.0, 0.77, 0.256, 0.404, 0.383], "102×2·105×3·107×2 · 10~34층"], "p-q2": ["AI+GA · 7동 · 탑상 1 · 3열", "시드 3 #2728", [0.999, 0.709, 0.211, 0.404, 0.426], "104(탑상)·105×2·106·107×3 · 10~34층"] };
+  // 4차 AI 첫 평가안(#1): 같은 배치안을 GA는 위반량 하나로, AI는 위반 메시지로 받는다 (evals.jsonl n=1)
+  F.twoInputs = function () {
+    var g = defs();
+    g += R(290, 10, 320, 84, C.navy, null, 12) + T(450, 62, "같은 배치안 · 같은 엔진", st(25, 800, "#fff"), "middle");
+    g += L(390, 94, 220, 146, C.ga, 4, null, "dg") + L(510, 94, 670, 146, C.ai, 4, null, "da");
+    g += R(10, 156, 380, 400, C.gaBg, C.ga, 14, 3) + T(200, 206, "GA가 받는 것", st(26, 800, C.ga), "middle") + T(200, 360, "48.4", st(110, 800, C.ga), "middle") + T(200, 420, "위반량 (숫자 하나)", st(24, 700, C.ga), "middle") + T(200, 500, "어느 동이 왜 걸렸는지 모른다", st(22, 600, C.mut), "middle");
+    g += R(420, 156, 470, 400, C.aiBg, C.ai, 14, 3) + T(655, 206, "AI가 받는 것", st(26, 800, C.ai), "middle");
+    [["106동 채광창 ↔ 도로", "필요 44.9m · 실제 36.0m"], ["105동 ↔ 106동", "필요 49.3m · 실제 32.4m"], ["사업성", "필요 99.9% · 실제 77.3%"]].forEach(function (r, i) { g += R(444, 232 + i * 84, 422, 72, "#fff", null, 10) + T(462, 262 + i * 84, r[0], st(22, 800)) + T(462, 291 + i * 84, r[1], st(20, 600, C.mut)); });
+    g += T(655, 526, "+ 그 회 최선안 배치도 그림", st(22, 700, C.ai), "middle");
+    return svg(900, 570, g);
+  };
+  F.passFunnel = function () {
+    var g = defs() + T(10, 36, "4차: 평가한 안 → 법규·사업성 99.9%를 통과한 안", st(24, 800));
+    [["AI", "1,400", "1,190", "3.3시간", C.ai, C.aiBg, 1], ["NSGA-II 단독", "57,072", "0", "6시간", C.ga, C.gaBg, 0]].forEach(function (r, i) {
+      var y = 70 + i * 220;
+      g += T(10, y + 34, r[0] + " · " + r[3], st(25, 800, r[4])) + R(10, y + 54, 360, 116, C.tint, null, 14) + T(190, y + 122, r[1], st(58, 800, C.mut), "middle") + T(190, y + 154, "평가한 안", st(20, 600, C.mut), "middle");
+      g += L(390, y + 112, 480, y + 112, C.ink, 4, null, "dk") + R(500, y + 54, 360, 116, r[5], r[4], 14, 3) + T(680, y + 122, r[2], st(58, 800, r[4]), "middle") + T(680, y + 154, "통과한 안", st(20, 600, r[4]), "middle");
+    });
+    return svg(900, 500, g);
+  };
+  F.versus = function () {
+    var g = "", rows = [["적합안 찾기", "11~21회째 첫 적합", "적합안 0", 0], ["이유 남기기", "관찰 · 판단 기록", "최종 숫자만", 0], ["평가 속도 (1시간)", "약 420회", "약 9,500회", 1], ["유형 넓히기 (2시간)", "AI 단독 5가지", "AI와 함께 7~9가지", 1]];
+    g += T(760, 40, "AI", st(32, 800, C.ai), "middle") + T(1270, 40, "GA", st(32, 800, C.ga), "middle");
+    rows.forEach(function (r, i) {
+      var y = 66 + i * 108; g += T(10, y + 58, r[0], st(30, 800));
+      [0, 1].forEach(function (k) { var x = k ? 1030 : 520, w = k === r[3], col = k ? C.ga : C.ai; g += R(x, y, 480, 90, w ? col : C.tint, null, 14) + T(x + 240, y + 56, r[k + 1], st(30, w ? 800 : 600, w ? "#fff" : C.mut), "middle"); });
+    });
+    return svg(1520, 500, g);
+  };
+  F.trade = function () {   // 4차 최종 3안 가운데 일조 우선·광장 우선 (기록 값)
+    var g = defs(), y0 = 470, sc = 4.2, set = [["일조", 120, 87.3, 74.9], ["동선 (광장)", 530, 34.9, 45.7]];
+    set.forEach(function (s) {
+      [[s[2], C.ai, "일조 우선"], [s[3], C.faint, "광장 우선"]].forEach(function (b, k) { var x = s[1] + k * 130, h = b[0] * sc; g += R(x, y0 - h, 110, h, b[1], null, 6) + T(x + 55, y0 - h - 14, b[0].toFixed(1) + "%", st(26, 800, b[1] === C.faint ? C.mut : b[1]), "middle") + T(x + 55, y0 + 32, b[2], st(20, 700, b[1] === C.faint ? C.mut : b[1]), "middle"); });
+      g += T(s[1] + 120, y0 + 80, s[0], st(26, 800), "middle");
+    });
+    g += L(60, y0, 860, y0, C.ink, 2) + T(10, 34, "한 기준을 올리면 다른 기준이 내려간다", st(26, 800));
+    return svg(900, 570, g);
+  };
+  var bp = document.getElementById("bg-plan");
+  if (bp) bp.innerHTML = planG(S.plans[0], mapper(116, 10, 228, 280, bbox([S.site]), 0));
+  var bq = document.getElementById("bg-pop");
+  if (bq) {   // 무작위 배치안 무리를 나타내는 기호 (값 없음)
+    var q = "", seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (var bi = 0; bi < 14; bi++) {
+      var bx = 4 + (bi % 7) * 66, by = 4 + Math.floor(bi / 7) * 62; q += R(bx, by, 56, 52, "#fff", "#94a3b8", 6, 2);
+      for (var bj = 0; bj < 3; bj++) { var px = bx + 14 + rnd() * 28, py = by + 13 + bj * 13; q += '<rect x="' + (px - 10).toFixed(1) + '" y="' + (py - 3).toFixed(1) + '" width="20" height="6" rx="1.5" fill="#7f9cc4" transform="rotate(' + (rnd() * 120 - 60).toFixed(0) + " " + px.toFixed(1) + " " + py.toFixed(1) + ')"/>'; }
+    }
+    bq.innerHTML = q;
+  }
   var DT = {
+    "bg-problem": { t: "문제: 기준끼리 부딪친다", fig: F.trade, li: ["4차 AI 최종안 둘: 일조를 높인 안은 광장이 작고, 광장을 넓힌 안은 일조가 낮다", "여기에 법규와 사업성까지 함께 맞춰야 한다", "기준마다 시뮬레이션을 따로 돌리고 사람이 득실을 저울질하면 초기 검토가 길어진다"], src: "4차 #1204 · #1320 (docs/대결_설계.md 13절) · 연구 계획 “왜 해 볼 만한가”" },
+    "bg-ga": { t: "지금 방식: GA가 받는 것", fig: F.twoInputs, li: ["실무·연구 도구: Grasshopper의 Galapagos, Wallacei", "무작위에서 출발해 보통 수천 회 평가한다", "위반을 숫자 하나로 받아 무작위로 바꿔 본다", "<em>GA의 장점</em>도 있다: 빠르고, 시드를 고정하면 같은 결과가 나온다"], src: "연구 계획 “유전 알고리즘 대비 장점” · 4차 evals.jsonl #1" },
+    "bg-ai": { t: "질문: AI는 GA보다 나은가", wide: 1, fig: F.versus, li: ["같은 평가 엔진에서 1~3차는 같은 횟수, 4차는 같은 6시간으로 겨뤘다", "어느 한쪽이 아니라 <b>잘하는 일이 다르다</b>는 결과가 나왔다"], src: "1~4차 대결 · A1c 보고" },
+    "sig-pass": { t: "통과한 안부터 검토한다", fig: F.passFunnel, li: ["엔진이 법규와 사업성을 먼저 걸러 준다", "설계자는 통과한 안만 놓고 비교한다", "GA 단독은 통과한 안이 없어 비교할 것이 없었다"], lim: "통과는 엔진이 보는 법규 17항목 기준이다", src: "docs/대결_설계.md 13절 · 4차 evals.jsonl" },
+    "sig-pref": { t: "사람의 선호: 고르는 것은 설계자", fig: function () { return F.groupBars(R4, ["일조", "조망", "바람길", "동선"]); }, li: ["일조를 중시하면 #1204, 광장을 중시하면 #1320", "어느 쪽이 좋은지는 입주자와 설계자의 선호에 달렸다", "엔진은 이 선호를 점수로 재지 않는다 → 최종 선택은 사람의 몫"], src: "4차 최종 3안 (docs/대결_설계.md 13절)" },
+    "sig-soil": { t: "지반 · 지형", fig: F.slope, li: ["지금 엔진은 대지를 <b>평지</b>로 본다", "경사가 있으면 높이와 사선의 기준점, 그림자가 달라진다", "지반의 세기와 지하 조건은 보지 않는다 → 기초·공사비를 판단할 수 없다"], src: "engine/m3_sunlight.py · m4_view.py (평지 가정)" },
     question: { t: "용어: 적합안 · 실제를 이긴 안 · HV", fig: F.dominance, li: ["<b>적합안</b> = 법규 위반 0 + 그 차수의 조건(사업성 99%·99.9%, 3차는 층수 상한)", "<b>실제를 이긴 안</b> = 일조·조망·바람길·동선 넷이 모두 실제 라클래시보다 높은 적합안", "<b>HV(하이퍼볼륨)</b> = 적합안들이 네 점수 공간에서 덮는 부피. 기준점 0, 클수록 좋은 안이 많고 고름. 실제 혼자 0.0139", "그림은 네 점수 중 둘(일조·동선)만 그린 예. 점은 4차 최종 3안"], src: "docs/대결_설계.md 1·6절 · 4차 final.md" },
     site: { t: "실험 대지: 래미안 라클래시", fig: F.site, li: ["서울 강남구 삼성동 189 · 제3종일반주거 · 용적률 상한 295.95%", "엔진 대지 26,384m² (연속지적도 + 단지배치도, 공원 189-1은 북측 홈)", "실제 679세대 · 7개 동 · 2021.9 사용승인 · 용적률 295%", "북측 도로 약 37m · 동측 삼성로 약 35m · 남·서는 인접 대지"], src: "data/raclassy/확인_기록.md · site.json" },
     rnd: { t: "랜덤: 배치안을 무작위로", fig: F.genes, li: ["자리 9개 × [타입, x, y, 회전, 층수] = 0~1 실수 45개를 뽑아 배치안으로 풂", "NSGA-II와 같은 유전자 · 같은 기하 수리 · 같은 엔진", "1~3차 각 200회 × 시드 3 → 적합안 0", "“아무 생각 없이 뽑으면 얼마나 어려운가”의 바닥선"], src: "experiment/problem.py · experiment/run.py · *.summary.json" },
